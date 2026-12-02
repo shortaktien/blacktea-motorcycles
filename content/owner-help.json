@@ -5,16 +5,18 @@
       "title": "Black Tea Motorbikes insolvent: Hilfe für Besitzer & Besteller",
       "heading": "Black Tea Insolvenz: Was kannst du jetzt tun?",
       "description": "Hilfe zur Black Tea Motorbikes Insolvenz: Verfahrensstand prüfen, Bestellunterlagen sichern, Ersatzteile suchen und Reparaturen vorbereiten.",
-      "reviewedAt": "2026-10-07",
-      "updatedAt": "2026-11-10",
-      "reviewScope": "Amtliche Verfahrenseröffnung und veröffentlichte Fristen geprüft; keine Aussage zu Lieferungen, Rückzahlungen oder individuellen Forderungen.",
+      "reviewedAt": "2026-12-02",
+      "updatedAt": "2026-12-02",
+      "reviewScope": "Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.",
       "history": [
         {"date": "2026-09-04", "label": "Leitfaden für Besitzer und Besteller erstellt"},
         {"date": "2026-10-07", "label": "Amtliche Verfahrenseröffnung und Fristen geprüft"},
         {"date": "2026-10-22", "label": "Quellen-Prüfhistorie, Verantwortlichkeit und FAQ-Verweise ergänzt; keine erneute amtliche Statusprüfung"},
-        {"date": "2026-11-10", "label": "Suchhilfe für das amtliche Portal ergänzt; keine erneute Bestätigung des Verfahrensstands"}
+        {"date": "2026-11-10", "label": "Suchhilfe für das amtliche Portal ergänzt; keine erneute Bestätigung des Verfahrensstands"},
+        {"date": "2026-12-02", "label": "Amtliches Portal durchsucht und die beiden Fristen des Eröffnungsbeschlusses eingeordnet"}
       ],
       "sourceChecks": [
+        {"label": "Suche nach weiteren Bekanntmachungen", "href": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf", "checkedAt": "2026-12-02", "scope": "Für den Zeitraum 01.07. bis 02.12.2026 ergaben die Suchen nach dem Aktenzeichen 1513 IN 2588/26, nach Black Tea Motorbikes GmbH mit Sitz München und nach dem Registereintrag München HRB 257167 jeweils keine Treffer. Auch der bekannte Eröffnungsbeschluss erschien nicht in den Ergebnissen."},
         {
           "label": "Eröffnungsbeschluss des Amtsgerichts München vom 05.10.2026",
           "href": "#originalbeschluss",
@@ -23,12 +25,12 @@
         }
       ],
       "intro": "Du wartest auf dein Motorrad, brauchst ein Ersatzteil oder suchst Hilfe für eine Reparatur? Hier findest du die nächsten Schritte für Bonfire und Wildfire. BTM-Hilfe ist eine unabhängige Community und kein Ansprechpartner der Black Tea Motorbikes GmbH.",
-      "summary": "Das Amtsgericht München eröffnete das Insolvenzverfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Laut amtlichem Beschluss sind Forderungen bis 24.11.2026 beim Insolvenzverwalter anzumelden; schriftliche Widersprüche gegen Forderungsanmeldungen sind bis 05.01.2027 beim Insolvenzgericht möglich. Originaltext abgerufen am 07.10.2026.",
+      "summary": "Das Amtsgericht München eröffnete das Insolvenzverfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027.",
       "sections": [
         {
           "id": "verfahrensstand",
           "title": "Wo prüfst du den Verfahrensstand?",
-          "paragraphs": ["Der amtliche Eröffnungsbeschluss des Amtsgerichts München datiert vom 05.10.2026 und eröffnet das Verfahren wegen Zahlungsunfähigkeit um 12:35 Uhr. Er nennt Rechtsanwalt Florian Loserth als Insolvenzverwalter und führt die Anmelde- und Widerspruchsfristen auf. Maßgeblich sind der Originaltext und etwaige spätere amtliche Bekanntmachungen. Diese Seite bestätigt weder Lieferungen noch Rückzahlungen.", "Die Bekanntmachung fordert Insolvenzgläubiger auf, Forderungen bis zum 24.11.2026 beim Insolvenzverwalter schriftlich anzumelden. Beteiligte erhalten Gelegenheit, bis zum 05.01.2027 beim Insolvenzgericht schriftlich den Forderungsanmeldungen zu widersprechen. Ob und in welcher Höhe eine konkrete Forderung besteht, ist anhand der individuellen Unterlagen zu klären.", "Für die Suche im amtlichen Portal kannst du Bayern und das Insolvenzgericht München auswählen und das Aktenzeichen 1513 IN 2588/26 in die getrennten Felder eintragen. Prüfe den Veröffentlichungszeitraum: Die vorbelegte Datumsspanne zeigt nicht automatisch alle älteren Bekanntmachungen. Vergleiche Treffer anhand von Firma, Gericht und Aktenzeichen; eine leere Suche allein belegt keine Verfahrensänderung."],
+          "paragraphs": ["Der amtliche Eröffnungsbeschluss des Amtsgerichts München datiert vom 05.10.2026 und eröffnet das Verfahren wegen Zahlungsunfähigkeit um 12:35 Uhr. Er nennt Rechtsanwalt Florian Loserth als Insolvenzverwalter und führt die Anmelde- und Widerspruchsfristen auf. Maßgeblich sind der Originaltext und etwaige spätere amtliche Bekanntmachungen. Diese Seite bestätigt weder Lieferungen noch Rückzahlungen.", "Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.", "Für die Suche im amtlichen Portal kannst du Bayern und das Insolvenzgericht München auswählen und das Aktenzeichen 1513 IN 2588/26 in die getrennten Felder eintragen. Prüfe den Veröffentlichungszeitraum: Die vorbelegte Datumsspanne zeigt nicht automatisch alle älteren Bekanntmachungen. Vergleiche Treffer anhand von Firma, Gericht und Aktenzeichen; eine leere Suche allein belegt keine Verfahrensänderung."],
           "links": [{"label": "Amtliche Suche: Bekanntmachung vom 05.10.2026 · 1513 IN 2588/26", "href": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf"}, {"label": "Sicherungsanordnung vom 14.07.2026 (Sekundärquelle)", "href": "https://www.versteigerungskalender.de/insolvenzkalender/blaeck-tea-motorbikes-gmbh"}],
           "sourceQuote": {
             "id": "originalbeschluss",
@@ -55,7 +57,7 @@
         {
           "id": "bestellung",
           "title": "Du hast bezahlt und wartest auf dein Bike",
-          "paragraphs": ["Sichere Bestellung, Rechnung, Zahlungsbelege und bisherigen Schriftverkehr. Notiere die bestellte Variante, Akkuanzahl und offene Ausstattung. Bitte die zuständige Stelle schriftlich um Auskunft zum konkreten Auftrag.", "Eine Vorauszahlung sichert die Lieferung nicht. Der amtliche Beschluss fordert Insolvenzgläubiger zur schriftlichen Forderungsanmeldung bis zum 24.11.2026 beim Insolvenzverwalter auf. Grund, Betrag und Belege gehören zur Anmeldung. Eine Rückzahlung ist damit nicht garantiert. Lass individuelle Nachzahlungsangebote unabhängig prüfen und kläre eine konkrete Forderung anhand deiner Unterlagen."],
+          "paragraphs": ["Sichere Bestellung, Rechnung, Zahlungsbelege und bisherigen Schriftverkehr. Notiere die bestellte Variante, Akkuanzahl und offene Ausstattung. Bitte die zuständige Stelle schriftlich um Auskunft zum konkreten Auftrag.", "Die im Eröffnungsbeschluss genannte Frist zur Forderungsanmeldung beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Bei Fragen zu deiner Vorauszahlung kannst du dich mit Bestellung, Zahlungsbelegen und Schriftverkehr an den Insolvenzverwalter oder eine unabhängige Beratungsstelle wenden."],
           "links": [{"label": "Verbraucherzentrale: Vorauszahlung und Firmeninsolvenz", "href": "https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/wenn-eine-firma-insolvent-wird-das-sind-ihre-rechte-10630"}, {"label": "§ 28 InsO: Aufforderung an Gläubiger", "href": "https://www.gesetze-im-internet.de/inso/__28.html"}, {"label": "§ 174 InsO: Anmeldung und Belege", "href": "https://www.gesetze-im-internet.de/inso/__174.html"}]
         },
         {

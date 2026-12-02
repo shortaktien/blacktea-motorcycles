@@ -3611,12 +3611,12 @@ function HomePage() {
             <div className="status-topline">
               <span className="status-dot" />
               <span className="status-label">Stand der Dinge</span>
-              <span className="status-date">Quellenabgleich: 07.10.2026</span>
+              <span className="status-date">Portalsuche: 02.12.2026</span>
             </div>
             <div className="status-grid">
               <div>
                 <h2>Insolvenzverfahren eröffnet.</h2>
-                <p>Das Amtsgericht München eröffnete das Verfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Laut amtlichem Beschluss sind Forderungen bis 24.11.2026 anzumelden; schriftliche Widersprüche gegen Forderungsanmeldungen sind bis 05.01.2027 beim Insolvenzgericht möglich. Originaltext abgerufen am 07.10.2026.</p>
+                <p>Das Amtsgericht München eröffnete das Verfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.</p>
               </div>
               <dl className="fact-list">
                 <div><dt>Gericht</dt><dd>Amtsgericht München</dd></div>

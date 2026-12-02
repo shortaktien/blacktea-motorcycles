@@ -1,15 +1,17 @@
 {
-  "lastUpdated": "2026-10-07",
+  "lastUpdated": "2026-12-02",
   "items": [
     {
       "question": "Ist Black Tea Motorbikes insolvent?",
-      "answer": "Der am 7. Oktober 2026 geprüfte Eröffnungsbeschluss besagt: Das Amtsgericht München hat das Insolvenzverfahren am 5. Oktober 2026 um 12:35 Uhr wegen Zahlungsunfähigkeit eröffnet (1513 IN 2588/26). Insolvenzverwalter ist Rechtsanwalt Florian Loserth. Der amtliche Beschluss wurde am 7. Oktober 2026 geprüft. Eine Verfahrenseröffnung bestätigt weder die Lieferung einer Bestellung noch eine Rückzahlung; spätere Bekanntmachungen bleiben maßgeblich.",
+      "answer": "Das Amtsgericht München eröffnete das Insolvenzverfahren am 5. Oktober 2026 wegen Zahlungsunfähigkeit (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.",
       "linkLabel": "Verfahrensstand und Zuständigkeit prüfen",
       "linkHref": "/insolvenz#verfahrensstand",
       "sourceLabel": "Amtliche Bekanntmachungen durchsuchen",
       "sourceHref": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf",
       "id": "insolvenzstatus",
-      "group": "insolvenz-bestellung"
+      "group": "insolvenz-bestellung",
+      "reviewedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "ersatzteile-finden",
@@ -79,13 +81,15 @@
     },
     {
       "question": "Muss ich eine Forderung zur Insolvenztabelle anmelden?",
-      "answer": "Der Eröffnungsbeschluss vom 5. Oktober 2026 fordert Insolvenzgläubiger auf, Insolvenzforderungen bis zum 24. November 2026 beim Insolvenzverwalter anzumelden. Grund und Betrag sind anzugeben; Belege zur Forderung sollen beigefügt werden. Ob dein konkreter Anspruch darunter fällt, musst du anhand deiner Unterlagen klären. Die im Beschluss genannte Frist 5. Januar 2027 betrifft Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht, nicht die Anmeldung beim Verwalter. Eine Anmeldung garantiert keine vollständige Rückzahlung.",
+      "answer": "Die im Eröffnungsbeschluss genannte Frist zur Anmeldung von Forderungen beim Insolvenzverwalter ist am 24. November 2026 abgelaufen. Der 5. Januar 2027 ist laut Beschluss die Frist für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht. Bei Fragen zu deiner eigenen Forderung kannst du dich an den Insolvenzverwalter oder eine unabhängige Rechtsberatung wenden.",
       "linkLabel": "Verfahrensstand und Fristen prüfen",
       "linkHref": "/insolvenz#verfahrensstand",
       "sourceLabel": "Amtliche Bekanntmachungen durchsuchen",
       "sourceHref": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf",
       "id": "forderung-anmelden",
-      "group": "insolvenz-bestellung"
+      "group": "insolvenz-bestellung",
+      "reviewedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "amtlichen-beschluss-finden",
@@ -161,7 +165,7 @@
   "references": [
     {
       "title": "Amtliche Insolvenzbekanntmachungen",
-      "detail": "Amtsgericht München · 1513 IN 2588/26 · Eröffnungsbeschluss vom 05.10.2026, Originaltext geprüft am 07.10.2026; über die Suche öffnen",
+      "detail": "Amtsgericht München · 1513 IN 2588/26 · Eröffnungsbeschluss vom 05.10.2026 · Originalabruf 07.10.2026 · Portalsuche 02.12.2026",
       "href": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf"
     },
     {
@@ -187,12 +191,12 @@
   ],
   "pageTitle": "Black Tea FAQ: Insolvenz, Bestellungen & Ersatzteile",
   "description": "Antworten zur Black Tea Motorbikes Insolvenz, offenen Bestellungen, Forderungen, Ersatzteilen und Reparaturen für Bonfire und Wildfire – mit Quellen und weiterführender Hilfe.",
-  "updatedAt": "2026-10-22",
+  "updatedAt": "2026-12-02",
   "groups": [
     {
       "id": "insolvenz-bestellung",
       "title": "Insolvenz und offene Bestellungen",
-      "intro": "Verfahrensstand, Zuständigkeit und offene Bestellungen einordnen. Der dokumentierte amtliche Quellenabgleich stammt vom 07.10.2026; spätere Bekanntmachungen bleiben maßgeblich."
+      "intro": "Der Eröffnungsbeschluss wurde am 07.10.2026 abgerufen. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren."
     },
     {
       "id": "ersatzteile-reparatur",
@@ -213,6 +217,14 @@
     {
       "date": "2026-10-22",
       "label": "FAQ nach Anliegen gegliedert; Seitentitel, Verantwortlichkeit und Datumsangaben überarbeitet"
+    },
+    {
+      "date": "2026-12-02",
+      "label": "Amtliches Portal durchsucht und die beiden Fristen des Eröffnungsbeschlusses eingeordnet"
     }
-  ]
+  ],
+  "answerDefaults": {
+    "reviewedAt": "2026-10-07",
+    "updatedAt": "2026-10-22"
+  }
 }

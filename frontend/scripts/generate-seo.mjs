@@ -160,11 +160,11 @@ const openKnowledgeManifest = {
   entries: [
     ...faqContent.items.map((item) => ({
       kind: 'faq', url: absoluteUrl(`/faq#${item.id}`), title: item.question, answer: item.answer,
-      revision: faqContent.updatedAt, lastReviewed: faqContent.lastUpdated,
+      revision: item.updatedAt ?? faqContent.answerDefaults.updatedAt, lastReviewed: item.reviewedAt ?? faqContent.answerDefaults.reviewedAt,
       reviewScope: 'Redaktionelle Aktualisierung der FAQ; veränderliche Angaben anhand der verlinkten Quellen prüfen.',
       licenseStatus: 'Eigene redaktionelle Antwort; Quellen behalten ihre jeweiligen Rechte.',
       sourceChain: 'Verlinkte Quelle oder weiterführender Artikel → redaktionelle Antwort',
-      history: faqContent.history,
+      history: faqContent.history.filter((event) => event.date <= (item.updatedAt ?? faqContent.answerDefaults.updatedAt)),
       sources: [{ url: item.sourceHref ?? (item.linkHref.startsWith('/') ? absoluteUrl(item.linkHref) : item.linkHref), label: item.sourceLabel ?? item.linkLabel }],
     })),
     ...ownerHelpPages.map((page) => ({
