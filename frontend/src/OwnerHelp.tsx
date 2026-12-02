@@ -26,7 +26,7 @@ export function OwnerHelpContent({ page }: { page: OwnerHelpPageData }) {
       <aside className="owner-help-summary card-doodle" aria-label="Das Wichtigste">
         <p>{page.summary}</p>
         {page.path === '/insolvenz' && <>
-          <p>Der dokumentierte Beschlussstand wurde am 07.10.2026 geprüft. Ob es spätere Bekanntmachungen gibt, ist hier nicht bestätigt. <a href="#verfahrensstand">So prüfst du den aktuellen Stand und die Fristen ↓</a></p>
+          <p>Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren. <a href="#verfahrensstand">Quellen und Fristen ansehen ↓</a></p>
           <p><a href="#originalbeschluss">Amtlichen Originaltext vom 05.10.2026 direkt lesen ↓</a></p>
         </>}
       </aside>

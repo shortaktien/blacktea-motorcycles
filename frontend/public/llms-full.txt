@@ -1,6 +1,6 @@
 # Black Tea Motorbikes – Hilfe — vollständiger Inhaltsindex
 
-> Vollständige, maschinenlesbare Übersicht der öffentlich zugänglichen Inhalte von https://btm-community.de. Build-Index: 2026-11-17.
+> Vollständige, maschinenlesbare Übersicht der öffentlich zugänglichen Inhalte von https://btm-community.de. Build-Index: 2026-12-02.
 
 ## Einordnung
 
@@ -32,7 +32,7 @@
 ## Häufige Fragen
 
 ### Ist Black Tea Motorbikes insolvent?
-Der am 7. Oktober 2026 geprüfte Eröffnungsbeschluss besagt: Das Amtsgericht München hat das Insolvenzverfahren am 5. Oktober 2026 um 12:35 Uhr wegen Zahlungsunfähigkeit eröffnet (1513 IN 2588/26). Insolvenzverwalter ist Rechtsanwalt Florian Loserth. Der amtliche Beschluss wurde am 7. Oktober 2026 geprüft. Eine Verfahrenseröffnung bestätigt weder die Lieferung einer Bestellung noch eine Rückzahlung; spätere Bekanntmachungen bleiben maßgeblich.
+Das Amtsgericht München eröffnete das Insolvenzverfahren am 5. Oktober 2026 wegen Zahlungsunfähigkeit (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.
 - [Antwort mit Quellen](https://btm-community.de/faq#insolvenzstatus)
 
 ### Wo bekomme ich Ersatzteile für Black Tea Bonfire und Wildfire?
@@ -68,7 +68,7 @@ Eine Vorauszahlung garantiert keine Lieferung. Sichere Bestellung, Rechnung, Zah
 - [Antwort mit Quellen](https://btm-community.de/faq#bestellung-bezahlt)
 
 ### Muss ich eine Forderung zur Insolvenztabelle anmelden?
-Der Eröffnungsbeschluss vom 5. Oktober 2026 fordert Insolvenzgläubiger auf, Insolvenzforderungen bis zum 24. November 2026 beim Insolvenzverwalter anzumelden. Grund und Betrag sind anzugeben; Belege zur Forderung sollen beigefügt werden. Ob dein konkreter Anspruch darunter fällt, musst du anhand deiner Unterlagen klären. Die im Beschluss genannte Frist 5. Januar 2027 betrifft Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht, nicht die Anmeldung beim Verwalter. Eine Anmeldung garantiert keine vollständige Rückzahlung.
+Die im Eröffnungsbeschluss genannte Frist zur Anmeldung von Forderungen beim Insolvenzverwalter ist am 24. November 2026 abgelaufen. Der 5. Januar 2027 ist laut Beschluss die Frist für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht. Bei Fragen zu deiner eigenen Forderung kannst du dich an den Insolvenzverwalter oder eine unabhängige Rechtsberatung wenden.
 - [Antwort mit Quellen](https://btm-community.de/faq#forderung-anmelden)
 
 ### Wie finde ich den amtlichen Black-Tea-Insolvenzbeschluss?
@@ -107,17 +107,17 @@ Dazu gab es im Forum unterschiedliche individuelle Rückmeldungen. Aus einem Sch
 
 ### Black Tea Insolvenz: Was kannst du jetzt tun?
 URL: https://btm-community.de/insolvenz
-Redaktioneller Stand: 2026-10-07
-Das Amtsgericht München eröffnete das Insolvenzverfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Laut amtlichem Beschluss sind Forderungen bis 24.11.2026 beim Insolvenzverwalter anzumelden; schriftliche Widersprüche gegen Forderungsanmeldungen sind bis 05.01.2027 beim Insolvenzgericht möglich. Originaltext abgerufen am 07.10.2026.
+Redaktioneller Stand: 2026-12-02
+Das Amtsgericht München eröffnete das Insolvenzverfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027.
 #### Wo prüfst du den Verfahrensstand?
 Der amtliche Eröffnungsbeschluss des Amtsgerichts München datiert vom 05.10.2026 und eröffnet das Verfahren wegen Zahlungsunfähigkeit um 12:35 Uhr. Er nennt Rechtsanwalt Florian Loserth als Insolvenzverwalter und führt die Anmelde- und Widerspruchsfristen auf. Maßgeblich sind der Originaltext und etwaige spätere amtliche Bekanntmachungen. Diese Seite bestätigt weder Lieferungen noch Rückzahlungen.
-Die Bekanntmachung fordert Insolvenzgläubiger auf, Forderungen bis zum 24.11.2026 beim Insolvenzverwalter schriftlich anzumelden. Beteiligte erhalten Gelegenheit, bis zum 05.01.2027 beim Insolvenzgericht schriftlich den Forderungsanmeldungen zu widersprechen. Ob und in welcher Höhe eine konkrete Forderung besteht, ist anhand der individuellen Unterlagen zu klären.
+Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027. Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.
 Für die Suche im amtlichen Portal kannst du Bayern und das Insolvenzgericht München auswählen und das Aktenzeichen 1513 IN 2588/26 in die getrennten Felder eintragen. Prüfe den Veröffentlichungszeitraum: Die vorbelegte Datumsspanne zeigt nicht automatisch alle älteren Bekanntmachungen. Vergleiche Treffer anhand von Firma, Gericht und Aktenzeichen; eine leere Suche allein belegt keine Verfahrensänderung.
 - [Amtliche Suche: Bekanntmachung vom 05.10.2026 · 1513 IN 2588/26](https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf)
 - [Sicherungsanordnung vom 14.07.2026 (Sekundärquelle)](https://www.versteigerungskalender.de/insolvenzkalender/blaeck-tea-motorbikes-gmbh)
 #### Du hast bezahlt und wartest auf dein Bike
 Sichere Bestellung, Rechnung, Zahlungsbelege und bisherigen Schriftverkehr. Notiere die bestellte Variante, Akkuanzahl und offene Ausstattung. Bitte die zuständige Stelle schriftlich um Auskunft zum konkreten Auftrag.
-Eine Vorauszahlung sichert die Lieferung nicht. Der amtliche Beschluss fordert Insolvenzgläubiger zur schriftlichen Forderungsanmeldung bis zum 24.11.2026 beim Insolvenzverwalter auf. Grund, Betrag und Belege gehören zur Anmeldung. Eine Rückzahlung ist damit nicht garantiert. Lass individuelle Nachzahlungsangebote unabhängig prüfen und kläre eine konkrete Forderung anhand deiner Unterlagen.
+Die im Eröffnungsbeschluss genannte Frist zur Forderungsanmeldung beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Bei Fragen zu deiner Vorauszahlung kannst du dich mit Bestellung, Zahlungsbelegen und Schriftverkehr an den Insolvenzverwalter oder eine unabhängige Beratungsstelle wenden.
 - [Verbraucherzentrale: Vorauszahlung und Firmeninsolvenz](https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/wenn-eine-firma-insolvent-wird-das-sind-ihre-rechte-10630)
 - [§ 28 InsO: Aufforderung an Gläubiger](https://www.gesetze-im-internet.de/inso/__28.html)
 - [§ 174 InsO: Anmeldung und Belege](https://www.gesetze-im-internet.de/inso/__174.html)
@@ -867,5 +867,5 @@ Wenn kein passender Link vorhanden ist, nutze die Anfragevorlage mit Teilenamen,
 
 ## Daten und Aktualität
 
-- Automatischer Index-Build: 2026-11-17.
+- Automatischer Index-Build: 2026-12-02.
 - Für aktuelle Verfügbarkeit, Preise und rechtliche Verfahrensstände immer die jeweils verlinkte Quelle und den eigenen Modell-/Baujahrstand prüfen.
