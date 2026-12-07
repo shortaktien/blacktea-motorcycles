@@ -1,7 +1,7 @@
 {
   "manifestType": "BTM Open Knowledge",
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-02",
+  "generatedAt": "2026-12-07",
   "language": "de-DE",
   "licensePolicy": "Eigene redaktionelle Aufbereitungen werden als solche gekennzeichnet; Originalquellen bleiben bei ihren jeweiligen Rechteinhabern.",
   "regionalContentPolicy": "Regionale Seiten werden erst veröffentlicht, wenn sie eigenen lokalen Mehrwert bieten. Die ungefähre PLZ-Verortung bleibt bis dahin auf /karte gebündelt.",
@@ -704,7 +704,7 @@
       "url": "https://btm-community.de/hilfe/werkstatt-vorbereiten",
       "title": "Black Tea Reparatur: Werkstattkontakt vorbereiten",
       "summary": "Notiere Modell und Baujahr, die genaue Fehlermeldung, den Zeitpunkt des Auftretens und bisherige Maßnahmen. Ergänze passende Handbuchseiten und Fotos. Der Steckbrief unten funktioniert ohne Konto und erstellt eine Textdatei für deine eigene Verwendung.",
-      "revision": "2026-09-04",
+      "revision": "2026-12-07",
       "lastReviewed": "2026-09-04",
       "reviewScope": "Redaktionelle Quellenorientierung; keine individuelle Rechts-, Liefer- oder Rückzahlungsauskunft.",
       "licenseStatus": "Eigene redaktionelle Aufbereitung; verlinkte Quellen behalten ihre jeweiligen Rechte.",
@@ -765,6 +765,35 @@
               "href": "/hilfe/anfragen"
             }
           ]
+        },
+        {
+          "id": "akkuversand",
+          "title": "Kann ich meinen Motorradakku zur Reparatur einschicken?",
+          "paragraphs": [
+            "Lies die Nennenergie auf dem Typenschild deines ausgebauten Lithium-Ionen-Akkus ab. Stehen dort nur Volt und Amperestunden, multipliziere beide Werte: 72 V × 30 Ah ergeben zum Beispiel 2.160 Wh. Auch bei halbem Ladestand zählt der volle Wert auf dem Typenschild. Über 100 Wh je Akku scheidet ein normales Privatkundenpaket bei DHL Paket Deutschland, der Österreichischen Post und der Schweizerischen Post aus.",
+            "Deutschland – DHL Paket: Innerhalb Deutschlands sind intakte lose Akkus bis einschließlich 100 Wh unter den Verpackungs- und Kennzeichnungsvorgaben von DHL zulässig. Beschädigte und defekte Akkus sind ausgeschlossen. DHL Paket International schließt solche Sendungen für Privatkunden auch bei kleineren Akkus aus.",
+            "Österreich – Österreichische Post: Ein intakter loser Akku bis einschließlich 100 Wh kann im Inland unter den Versandbedingungen der Post zulässig sein. Ins Ausland nimmt die Post lose Akkus auch unter dieser Grenze nicht an. Beschädigte Akkus sind im In- und Auslandsversand ausgeschlossen.",
+            "Schweiz – Schweizerische Post: Für zugelassene Lithium-Akkus im Inland liegt die Obergrenze bei 100 Wh. Die Post führt E-Bike-Akkus und defekte Lithiumbatterien ausdrücklich als ausgeschlossene Beispiele auf. Ins Ausland sind lose Akkus unabhängig von ihrer Nennenergie ausgeschlossen.",
+            "Ist dein Akku größer oder vermutest du einen Defekt? Verschicke ihn nicht als Standardpaket. Schick der Werkstatt zuerst ein Foto des Typenschilds und beschreibe den Fehler sowie mögliche Sturz- oder Wasserschäden. Kläre, ob sie genau diesen Akku annimmt und eine Gefahrgutabholung organisieren kann. Übergib ihn erst, wenn der Transportdienst die Beförderung für diesen Zustand und diese Strecke bestätigt und dir die Verpackungsvorgaben mitgeteilt hat."
+          ],
+          "links": [
+            {
+              "label": "DHL Deutschland: Gefahrgutversand für Privatkunden",
+              "href": "https://www.dhl.de/de/toolbar/footer/informationen/gefahrgut-versenden.html"
+            },
+            {
+              "label": "Österreichische Post: Gefahrgutbroschüre mit Versandtabelle (PDF)",
+              "href": "https://www.post.at/g/c/post.at/-/media/Dokumente/De/Produktblaetter-Folder-Infoblaetter/Gefahrgutbroschuere.pdf"
+            },
+            {
+              "label": "Schweizerische Post: Gefahrgut im Inland",
+              "href": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-inland"
+            },
+            {
+              "label": "Schweizerische Post: Gefahrgut ins Ausland",
+              "href": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-ausland"
+            }
+          ]
         }
       ],
       "sources": [
@@ -787,6 +816,22 @@
         {
           "url": "https://btm-community.de/hilfe/anfragen",
           "label": "Reparaturanfrage an die Community"
+        },
+        {
+          "url": "https://www.dhl.de/de/toolbar/footer/informationen/gefahrgut-versenden.html",
+          "label": "DHL Deutschland: Gefahrgutversand für Privatkunden"
+        },
+        {
+          "url": "https://www.post.at/g/c/post.at/-/media/Dokumente/De/Produktblaetter-Folder-Infoblaetter/Gefahrgutbroschuere.pdf",
+          "label": "Österreichische Post: Gefahrgutbroschüre mit Versandtabelle (PDF)"
+        },
+        {
+          "url": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-inland",
+          "label": "Schweizerische Post: Gefahrgut im Inland"
+        },
+        {
+          "url": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-ausland",
+          "label": "Schweizerische Post: Gefahrgut ins Ausland"
         }
       ]
     },

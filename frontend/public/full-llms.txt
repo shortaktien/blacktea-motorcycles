@@ -1,6 +1,6 @@
 # Black Tea Motorbikes – Hilfe — vollständiger Inhaltsindex
 
-> Vollständige, maschinenlesbare Übersicht der öffentlich zugänglichen Inhalte von https://btm-community.de. Build-Index: 2026-12-02.
+> Vollständige, maschinenlesbare Übersicht der öffentlich zugänglichen Inhalte von https://btm-community.de. Build-Index: 2026-12-07.
 
 ## Einordnung
 
@@ -154,6 +154,16 @@ Frage, ob der Betrieb dein Modell und das betroffene Bauteil prüfen kann, welch
 Der Steckbrief ist eine Anfrage, keine Diagnose oder Reparaturfreigabe. Halte eine später bestätigte Ursache und das tatsächlich verbaute Ersatzteil fest. So wird aus einer einzelnen Reparatur nachvollziehbares Wissen für andere Fahrer.
 - [Werkstätten ansehen](https://btm-community.de/werkstaetten)
 - [Reparaturanfrage an die Community](https://btm-community.de/hilfe/anfragen)
+#### Kann ich meinen Motorradakku zur Reparatur einschicken?
+Lies die Nennenergie auf dem Typenschild deines ausgebauten Lithium-Ionen-Akkus ab. Stehen dort nur Volt und Amperestunden, multipliziere beide Werte: 72 V × 30 Ah ergeben zum Beispiel 2.160 Wh. Auch bei halbem Ladestand zählt der volle Wert auf dem Typenschild. Über 100 Wh je Akku scheidet ein normales Privatkundenpaket bei DHL Paket Deutschland, der Österreichischen Post und der Schweizerischen Post aus.
+Deutschland – DHL Paket: Innerhalb Deutschlands sind intakte lose Akkus bis einschließlich 100 Wh unter den Verpackungs- und Kennzeichnungsvorgaben von DHL zulässig. Beschädigte und defekte Akkus sind ausgeschlossen. DHL Paket International schließt solche Sendungen für Privatkunden auch bei kleineren Akkus aus.
+Österreich – Österreichische Post: Ein intakter loser Akku bis einschließlich 100 Wh kann im Inland unter den Versandbedingungen der Post zulässig sein. Ins Ausland nimmt die Post lose Akkus auch unter dieser Grenze nicht an. Beschädigte Akkus sind im In- und Auslandsversand ausgeschlossen.
+Schweiz – Schweizerische Post: Für zugelassene Lithium-Akkus im Inland liegt die Obergrenze bei 100 Wh. Die Post führt E-Bike-Akkus und defekte Lithiumbatterien ausdrücklich als ausgeschlossene Beispiele auf. Ins Ausland sind lose Akkus unabhängig von ihrer Nennenergie ausgeschlossen.
+Ist dein Akku größer oder vermutest du einen Defekt? Verschicke ihn nicht als Standardpaket. Schick der Werkstatt zuerst ein Foto des Typenschilds und beschreibe den Fehler sowie mögliche Sturz- oder Wasserschäden. Kläre, ob sie genau diesen Akku annimmt und eine Gefahrgutabholung organisieren kann. Übergib ihn erst, wenn der Transportdienst die Beförderung für diesen Zustand und diese Strecke bestätigt und dir die Verpackungsvorgaben mitgeteilt hat.
+- [DHL Deutschland: Gefahrgutversand für Privatkunden](https://www.dhl.de/de/toolbar/footer/informationen/gefahrgut-versenden.html)
+- [Österreichische Post: Gefahrgutbroschüre mit Versandtabelle (PDF)](https://www.post.at/g/c/post.at/-/media/Dokumente/De/Produktblaetter-Folder-Infoblaetter/Gefahrgutbroschuere.pdf)
+- [Schweizerische Post: Gefahrgut im Inland](https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-inland)
+- [Schweizerische Post: Gefahrgut ins Ausland](https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-ausland)
 
 ### Das richtige Black Tea Ersatzteil finden.
 URL: https://btm-community.de/hilfe/ersatzteil-finden
@@ -867,5 +877,5 @@ Wenn kein passender Link vorhanden ist, nutze die Anfragevorlage mit Teilenamen,
 
 ## Daten und Aktualität
 
-- Automatischer Index-Build: 2026-12-02.
+- Automatischer Index-Build: 2026-12-07.
 - Für aktuelle Verfügbarkeit, Preise und rechtliche Verfahrensstände immer die jeweils verlinkte Quelle und den eigenen Modell-/Baujahrstand prüfen.
