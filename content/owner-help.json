@@ -80,13 +80,31 @@
       "heading": "Mit den richtigen Angaben zur Werkstatt.",
       "description": "Bonfire oder Wildfire defekt? Erstelle einen Reparatur-Steckbrief mit Modell, Fehlerbild und Unterlagen zum Kopieren oder Herunterladen.",
       "reviewedAt": "2026-09-04",
+      "updatedAt": "2026-12-07",
       "tool": true,
       "intro": "Wenn der Hersteller-Service schwer erreichbar ist, spart eine gute Fehlerbeschreibung Rückfragen. Dieser Leitfaden hilft dir, eine Anfrage an einen Fachbetrieb oder die BTM-Community vorzubereiten.",
       "summary": "Notiere Modell und Baujahr, die genaue Fehlermeldung, den Zeitpunkt des Auftretens und bisherige Maßnahmen. Ergänze passende Handbuchseiten und Fotos. Der Steckbrief unten funktioniert ohne Konto und erstellt eine Textdatei für deine eigene Verwendung.",
       "sections": [
         {"id": "fehlerbild", "title": "Beschreibe die Beobachtung möglichst genau", "paragraphs": ["‚Das Bike fährt nicht‘ lässt viele Ursachen offen. Hilfreicher ist: Geht das Display an? Wird ein Fehlercode angezeigt? Trat das Problem beim Einschalten, Laden oder während der Fahrt auf? Schreibe nur auf, was du tatsächlich beobachtet hast.", "Notiere den letzten funktionierenden Zustand und mögliche Veränderungen: längere Standzeit, Regen, Teiletausch oder Umbau. Einen Fehler nicht absichtlich erneut provozieren. Bei ungewöhnlicher Wärme, Geruch, Rauch, sichtbaren Akkuschäden oder Bremsproblemen keine weitere Probefahrt oder Ladeprobe durchführen; qualifizierte Hilfe hinzuziehen."], "links": [{"label": "Vorhandene Hilfen zum Fehlerbild", "href": "/hilfe"}]},
         {"id": "unterlagen", "title": "Modell und Dokumente zuordnen", "paragraphs": ["Bonfire S, E und X sowie unterschiedliche Wildfire-Baujahre können verschiedene Komponenten haben. Übernimm die Modellbezeichnung aus deinen Fahrzeugunterlagen. Notiere bekannte Akku-, Display- oder Controller-Bezeichnungen nur, wenn du sie ohne Demontage sicher ablesen kannst.", "Für eine erste öffentliche Anfrage genügen Modell, Baujahr und Fehlerbild. Vollständige FIN, Adresse, Rechnung und Zahlungsdaten gehören nicht in einen Community-Beitrag. Vertrauliche Unterlagen kannst du einem ausgewählten Fachbetrieb später gezielt bereitstellen."], "links": [{"label": "Bonfire: Handbuch und Modellvarianten", "href": "/bikes/bonfire"}, {"label": "Wildfire: technische Unterlagen", "href": "/bikes/wildfire"}]},
-        {"id": "auftrag", "title": "Vor dem Transport den Auftrag klären", "paragraphs": ["Frage, ob der Betrieb dein Modell und das betroffene Bauteil prüfen kann, welche Unterlagen fehlen und wie Diagnosekosten vereinbart werden. Kläre auch, wer Ersatzteile beschafft und ob das Fahrzeug transportiert werden muss.", "Der Steckbrief ist eine Anfrage, keine Diagnose oder Reparaturfreigabe. Halte eine später bestätigte Ursache und das tatsächlich verbaute Ersatzteil fest. So wird aus einer einzelnen Reparatur nachvollziehbares Wissen für andere Fahrer."], "links": [{"label": "Werkstätten ansehen", "href": "/werkstaetten"}, {"label": "Reparaturanfrage an die Community", "href": "/hilfe/anfragen"}]}
+        {"id": "auftrag", "title": "Vor dem Transport den Auftrag klären", "paragraphs": ["Frage, ob der Betrieb dein Modell und das betroffene Bauteil prüfen kann, welche Unterlagen fehlen und wie Diagnosekosten vereinbart werden. Kläre auch, wer Ersatzteile beschafft und ob das Fahrzeug transportiert werden muss.", "Der Steckbrief ist eine Anfrage, keine Diagnose oder Reparaturfreigabe. Halte eine später bestätigte Ursache und das tatsächlich verbaute Ersatzteil fest. So wird aus einer einzelnen Reparatur nachvollziehbares Wissen für andere Fahrer."], "links": [{"label": "Werkstätten ansehen", "href": "/werkstaetten"}, {"label": "Reparaturanfrage an die Community", "href": "/hilfe/anfragen"}]},
+        {
+          "id": "akkuversand",
+          "title": "Kann ich meinen Motorradakku zur Reparatur einschicken?",
+          "paragraphs": [
+            "Lies die Nennenergie auf dem Typenschild deines ausgebauten Lithium-Ionen-Akkus ab. Stehen dort nur Volt und Amperestunden, multipliziere beide Werte: 72 V × 30 Ah ergeben zum Beispiel 2.160 Wh. Auch bei halbem Ladestand zählt der volle Wert auf dem Typenschild. Über 100 Wh je Akku scheidet ein normales Privatkundenpaket bei DHL Paket Deutschland, der Österreichischen Post und der Schweizerischen Post aus.",
+            "Deutschland – DHL Paket: Innerhalb Deutschlands sind intakte lose Akkus bis einschließlich 100 Wh unter den Verpackungs- und Kennzeichnungsvorgaben von DHL zulässig. Beschädigte und defekte Akkus sind ausgeschlossen. DHL Paket International schließt solche Sendungen für Privatkunden auch bei kleineren Akkus aus.",
+            "Österreich – Österreichische Post: Ein intakter loser Akku bis einschließlich 100 Wh kann im Inland unter den Versandbedingungen der Post zulässig sein. Ins Ausland nimmt die Post lose Akkus auch unter dieser Grenze nicht an. Beschädigte Akkus sind im In- und Auslandsversand ausgeschlossen.",
+            "Schweiz – Schweizerische Post: Für zugelassene Lithium-Akkus im Inland liegt die Obergrenze bei 100 Wh. Die Post führt E-Bike-Akkus und defekte Lithiumbatterien ausdrücklich als ausgeschlossene Beispiele auf. Ins Ausland sind lose Akkus unabhängig von ihrer Nennenergie ausgeschlossen.",
+            "Ist dein Akku größer oder vermutest du einen Defekt? Verschicke ihn nicht als Standardpaket. Schick der Werkstatt zuerst ein Foto des Typenschilds und beschreibe den Fehler sowie mögliche Sturz- oder Wasserschäden. Kläre, ob sie genau diesen Akku annimmt und eine Gefahrgutabholung organisieren kann. Übergib ihn erst, wenn der Transportdienst die Beförderung für diesen Zustand und diese Strecke bestätigt und dir die Verpackungsvorgaben mitgeteilt hat."
+          ],
+          "links": [
+            {"label": "DHL Deutschland: Gefahrgutversand für Privatkunden", "href": "https://www.dhl.de/de/toolbar/footer/informationen/gefahrgut-versenden.html"},
+            {"label": "Österreichische Post: Gefahrgutbroschüre mit Versandtabelle (PDF)", "href": "https://www.post.at/g/c/post.at/-/media/Dokumente/De/Produktblaetter-Folder-Infoblaetter/Gefahrgutbroschuere.pdf"},
+            {"label": "Schweizerische Post: Gefahrgut im Inland", "href": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-inland"},
+            {"label": "Schweizerische Post: Gefahrgut ins Ausland", "href": "https://www.post.ch/de/pakete-versenden/gefahrgut/gefahrgut-ausland"}
+          ]
+        }
       ]
     },
     {
