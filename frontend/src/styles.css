@@ -611,6 +611,10 @@ h3 { margin-bottom: 10px; color: var(--charcoal); font-size: 21px; line-height: 
 .parts-catalog-section { padding-top: 11px; padding-bottom: 84px; }
 .parts-catalog-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: 35px; padding: 18px 21px; background: rgba(227,225,255,.58); }
 .parts-catalog-note p { max-width: 720px; margin: 0; color: #5e5d69; font-size: 14px; line-height: 1.55; }
+.parts-catalog-note.btm-shop-notice { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 28px; justify-items: start; }
+.btm-shop-notice h2 { margin: 0; }
+.btm-shop-notice summary { cursor: pointer; }
+.btm-shop-notice li + li { margin-top: 10px; }
 .parts-page-toolbar { display: grid; gap: 12px; align-items: stretch; margin-bottom: 29px; }
 .parts-page-toolbar .search-box { width: 100%; }
 .parts-filter-tabs { flex-wrap: wrap; gap: 5px; padding: 5px; }

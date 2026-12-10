@@ -1,0 +1,209 @@
+{
+  "checkedAt": "2026-12-10",
+  "offers": [
+    {
+      "slug": "bremszylinder",
+      "title": "Bremszylinder",
+      "archiveSlug": "bremszylinder",
+      "note": "Bremssattel am Rad, nicht der Hauptbremszylinder am Lenker. Der Shop unterscheidet Hinterradbremse, CBS-Vorderradbremse Bonfire und CBS-Vorderradbremse Wildfire. Scheibenmaß und Bremsanlage abgleichen."
+    },
+    {
+      "slug": "speiche-mit-nippel",
+      "title": "Speiche mit Nippel",
+      "archiveSlug": "speiche-mit-nippel",
+      "note": "Vorder- und Hinterrad getrennt prüfen; die Shopseite nennt keine Gewindegröße oder Länge."
+    },
+    {
+      "slug": "bluetooth-dongle",
+      "title": "Bluetooth Dongle",
+      "archiveSlug": "bluetooth-dongle",
+      "note": "Laut Händler für Wildfire, Bonfire ab 2024 und Bonfire X. Controller-Version vor Bestellung abgleichen."
+    },
+    {
+      "slug": "foot-pegs-set",
+      "title": "Fußrasten",
+      "archiveSlug": "foot-pegs-set",
+      "note": "Der Händler nennt die Bonfire; nicht mit der separaten Wildfire-Halterung verwechseln."
+    },
+    {
+      "slug": "keyless-go",
+      "title": "Funkschlüssel",
+      "archiveSlug": "keyless-go",
+      "note": "Der Händler nennt Bonfire X, Standard und Performance sowie Wildfire 2025. Nicht auf alle historischen S-/E-Varianten übertragen."
+    },
+    {
+      "slug": "bremszylinder-und-hebel",
+      "title": "Bremszylinder",
+      "archiveSlug": "bremszylinder-und-hebel",
+      "note": "Hauptbremszylinder am Lenker, beim Händler links oder rechts. Nicht mit dem Bremssattel am Rad verwechseln; Anschluss und Ausführung abgleichen."
+    },
+    {
+      "slug": "dcdc-converter",
+      "title": "DCDC Converter",
+      "archiveSlug": "dcdc-converter",
+      "note": "Der Händler bietet Ausführungen für Bonfire und Wildfire, nennt aber keine Hersteller-Teilenummer. Die Gleichheit mit dem für Wildfire dokumentierten Idealplusing-Modell ist nicht bestätigt."
+    },
+    {
+      "slug": "schaltereinheit",
+      "title": "Schaltereinheit",
+      "archiveSlug": "schaltereinheit",
+      "note": "Der Händler nennt beide Modellreihen. Anschlüsse und Tasterbelegung zur Fahrzeugversion abgleichen."
+    },
+    {
+      "slug": "bremsscheibe",
+      "title": "Bremsscheibe",
+      "archiveSlug": "bremsscheibe",
+      "note": "Scheibendurchmesser, Befestigung und CBS-/ABS-Ausführung vor der Bestellung abgleichen."
+    },
+    {
+      "slug": "kabel",
+      "title": "Kabel",
+      "archiveSlug": "kabel",
+      "note": "Laut Händler: Bonfire S/E einzeln mit QS8S, Bonfire X/Standard/Performance in Serie mit zwei QS8S-Steckern, Wildfire einzeln mit CAN-BUS-Stecker. Varianten nicht gleichsetzen."
+    },
+    {
+      "slug": "tankgummi-set",
+      "title": "Tankgummi Set",
+      "archiveSlug": "tankgummi-set",
+      "note": "Aufnahme und Fahrzeugversion mit dem Angebot abgleichen."
+    },
+    {
+      "slug": "kill-switch",
+      "title": "Kill Switch",
+      "archiveSlug": "kill-switch",
+      "note": "Separates Angebot für den allgemeinen Abschalter; nicht der Seitenständer-Schalter."
+    },
+    {
+      "slug": "bremslichtkabel",
+      "title": "Bremslichtkabel",
+      "archiveSlug": "bremslichtkabel",
+      "note": "Kabel mit Bremslichtschalter laut Händler für Bonfire und Wildfire; Stecker und Ausführung prüfen."
+    },
+    {
+      "slug": "tank",
+      "title": "Tank",
+      "archiveSlug": "tank",
+      "note": "Bonfire-Tankverkleidung. Farb- und Zubehörvarianten können vom Archiv abweichen; nicht als Wildfire-Tank verlinkt."
+    },
+    {
+      "slug": "side-stand",
+      "title": "Wildfire-Ständer mit Halterung",
+      "archiveSlug": null,
+      "note": "Verbesserter Wildfire-Ständer mit Halterung und Aufnahme. Kein Ersatzlink für den historischen Bonfire-Ständer."
+    },
+    {
+      "slug": "ladegerat",
+      "title": "Ladegerät",
+      "archiveSlug": "ladegerat",
+      "note": "Der Händler unterscheidet Bonfire 10 A, Wildfire extern 1,2 kW und Wildfire intern Typ 2. Ladegeräte beider Modellreihen sind nicht austauschbar."
+    },
+    {
+      "slug": "nfc-karte-nachrustkit",
+      "title": "NFC-Kit (inkl. Nachrüstkit)",
+      "archiveSlug": "nfc-karte-nachrustkit",
+      "note": "NFC-Kit inklusive Nachrüstkit; nicht mit dem reinen Funkschlüssel-System verwechseln."
+    },
+    {
+      "slug": "96-v-controller",
+      "title": "96 V Controller",
+      "archiveSlug": null,
+      "note": "Der Shop nennt 96 V und 600 A Phasenstrom, aber keine eindeutige Modellnummer. Controller, Kabelbaum und Softwarestand fachlich abgleichen."
+    },
+    {
+      "slug": "lenker",
+      "title": "Lenker",
+      "archiveSlug": "lenker",
+      "note": "Der Shop nennt 800 mm Breite und 120 mm Höhe. Klemmung, Farbe und Variante abgleichen."
+    },
+    {
+      "slug": "gabelbrucke-mit-lenkerklemmen",
+      "title": "Bonfire-Gabelbrückenset",
+      "archiveSlug": "gabelbrucke-mit-lenkerklemmen",
+      "note": "Bonfire-Set mit Lagern und Lenkerklemmen. Beim Quellenabruf nicht vorrätig; nicht das Wildfire-Set."
+    },
+    {
+      "slug": "seitenstander-kill-switch",
+      "title": "Seitenständer Kill Switch",
+      "archiveSlug": "seitenstander-kill-switch",
+      "note": "Der Shop nennt die Bonfire. Nicht mit dem separaten allgemeinen Kill Switch verwechseln; die Sicherheitsabschaltung nicht überbrücken."
+    },
+    {
+      "slug": "usd-gabelset",
+      "title": "USD-Gabelset",
+      "archiveSlug": "usd-gabelset",
+      "note": "Wildfire-Gabelset. Laut Händler enthält das Set Adapter für 12- und 15-mm-Achsen; das bestätigt keine Achsgröße am einzelnen Motorrad."
+    },
+    {
+      "slug": "radschutz",
+      "title": "Radschutz",
+      "archiveSlug": null,
+      "note": "Bonfire-Schutz aus lackiertem Stahl. Nicht mit dem hinteren Radschutz samt Rücklicht oder dem Aluminium-Offroad-Schutz gleichsetzen."
+    },
+    {
+      "slug": "fussrasten-halterung",
+      "title": "Fußrasten-Halterung",
+      "archiveSlug": null,
+      "note": "Wildfire-Halterung; die tiefere Ausführung nennt der Händler zusätzlich für die Wildfire 2026."
+    },
+    {
+      "slug": "battery-box-protection",
+      "title": "Offroad Schutz",
+      "archiveSlug": null,
+      "note": "Aluminium-Offroad-Schutz für Bonfire. Nicht mit dem Stahl-Radschutz verschmelzen."
+    },
+    {
+      "slug": "fork-stabiliser",
+      "title": "Bonfire Gabelstabilisator",
+      "archiveSlug": "fork-stabiliser",
+      "note": "Die neue Shopseite nennt nur Bonfire; Gabelvariante vor Kauf prüfen."
+    },
+    {
+      "slug": "front-wheel",
+      "title": "Vorderrad-Set mit Reifen",
+      "archiveSlug": "front-wheel",
+      "note": "Vorderrad-Set mit montiertem K60-Reifen laut Shop. Achse, Bremsaufnahme und Fahrzeugversion prüfen."
+    },
+    {
+      "slug": "wildfire-akku",
+      "title": "Wildfire Akku (Samsung)",
+      "archiveSlug": null,
+      "note": "Der Händler nennt 6,6 kWh und Samsung-Zellen, aber keine genaue Zell- oder Pack-Teilenummer. Kein Bonfire-52-V-Akku."
+    },
+    {
+      "slug": "gabelset",
+      "title": "Gabelset",
+      "archiveSlug": "gabelset",
+      "note": "Der Händler nennt Bonfire. Nicht mit dem Wildfire-USD-Gabelset gleichsetzen."
+    },
+    {
+      "slug": "rear-rack",
+      "title": "Gepäckträger (B-Ware)",
+      "archiveSlug": "rear-rack",
+      "note": "Das neue Angebot ist Bonfire-B-Ware. Zustand und Befestigung prüfen."
+    },
+    {
+      "slug": "copy-of-beifahrerfussrasten",
+      "title": "Schwinge",
+      "archiveSlug": "copy-of-beifahrerfussrasten",
+      "note": "Bonfire-Schwinge. Ausführung mit oder ohne Aufnahme für Beifahrerfußrasten prüfen."
+    },
+    {
+      "slug": "langer-bonfire-sitz",
+      "title": "Langer Bonfire-Sitz",
+      "archiveSlug": "langer-bonfire-sitz",
+      "note": "Laut Händler für Bonfire; Farbe und Ausführung des Angebots prüfen."
+    },
+    {
+      "slug": "hinterer-radschutz",
+      "title": "Hinterer Radschutz",
+      "archiveSlug": "hinterer-radschutz",
+      "note": "Neuere Bonfire-Ausführung laut Händler mit LED-Rücklicht und integriertem Reflektor. Nicht mit frühen Varianten gleichsetzen."
+    },
+    {
+      "slug": "wildfire-gabelbruckenset",
+      "title": "Wildfire-Gabelbrückenset",
+      "archiveSlug": "wildfire-gabelbruckenset",
+      "note": "Laut Händler nur für Wildfire 2025; ohne Muttern und Lager. Das historische Angebot ist keine Freigabe für weitere Baujahre."
+    }
+  ]
+}
