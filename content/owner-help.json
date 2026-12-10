@@ -4,18 +4,21 @@
       "path": "/insolvenz",
       "title": "Black Tea Motorbikes insolvent: Hilfe für Besitzer & Besteller",
       "heading": "Black Tea Insolvenz: Was kannst du jetzt tun?",
-      "description": "Hilfe zur Black Tea Motorbikes Insolvenz: Verfahrensstand prüfen, Bestellunterlagen sichern, Ersatzteile suchen und Reparaturen vorbereiten.",
+      "description": "Black Tea Motorbikes insolvent? Infos zu offenen Bestellungen, dem Ersatzteilshop für Bonfire und Wildfire und den Inspektionen. Stand Dezember 2026.",
       "reviewedAt": "2026-12-02",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-10",
       "reviewScope": "Bei der Suche im amtlichen Portal am 02.12.2026 konnten wir keine neuere Bekanntmachung verifizieren.",
       "history": [
         {"date": "2026-09-04", "label": "Leitfaden für Besitzer und Besteller erstellt"},
         {"date": "2026-10-07", "label": "Amtliche Verfahrenseröffnung und Fristen geprüft"},
         {"date": "2026-10-22", "label": "Quellen-Prüfhistorie, Verantwortlichkeit und FAQ-Verweise ergänzt; keine erneute amtliche Statusprüfung"},
         {"date": "2026-11-10", "label": "Suchhilfe für das amtliche Portal ergänzt; keine erneute Bestätigung des Verfahrensstands"},
-        {"date": "2026-12-02", "label": "Amtliches Portal durchsucht und die beiden Fristen des Eröffnungsbeschlusses eingeordnet"}
+        {"date": "2026-12-02", "label": "Amtliches Portal durchsucht und die beiden Fristen des Eröffnungsbeschlusses eingeordnet"},
+        {"date": "2026-12-10", "label": "Dezember-Update zu Ersatzteilshop, Inspektionen und der Trennung von Altbestellungen ergänzt; keine neue amtliche Prüfung"}
       ],
       "sourceChecks": [
+        {"label": "BTM-Ersatzteile: Shopbetrieb und Inspektionen", "href": "https://btm-ersatzteile.com/pages/faq", "checkedAt": "2026-12-10", "scope": "Der Shop nennt begrenzte Bestände, eine geplante Öffnung mindestens bis 31.03.2027 und bittet für die Inspektion um frühzeitige Buchung bis zu diesem Datum. Kein Nachweis für Bestand, Termin oder Reparaturzusage im Einzelfall."},
+        {"label": "Viktor Sommers Angaben im Gespräch mit SteckerBiker vom 07.12.2026", "href": "https://steckerbiker.de/news/hersteller/black-tea-motorbikes-das-ende-und-die-zukunft-der-fahrer/", "checkedAt": "2026-12-10", "scope": "Belegt die öffentliche Einordnung des früheren Geschäftsführers zu Restbeständen, separatem Shop und fehlender Übernahme alter Verpflichtungen. Kein neuer gerichtlicher Beschluss."},
         {"label": "Suche nach weiteren Bekanntmachungen", "href": "https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf", "checkedAt": "2026-12-02", "scope": "Für den Zeitraum 01.07. bis 02.12.2026 ergaben die Suchen nach dem Aktenzeichen 1513 IN 2588/26, nach Black Tea Motorbikes GmbH mit Sitz München und nach dem Registereintrag München HRB 257167 jeweils keine Treffer. Auch der bekannte Eröffnungsbeschluss erschien nicht in den Ergebnissen."},
         {
           "label": "Eröffnungsbeschluss des Amtsgerichts München vom 05.10.2026",
@@ -27,6 +30,42 @@
       "intro": "Du wartest auf dein Motorrad, brauchst ein Ersatzteil oder suchst Hilfe für eine Reparatur? Hier findest du die nächsten Schritte für Bonfire und Wildfire. BTM-Hilfe ist eine unabhängige Community und kein Ansprechpartner der Black Tea Motorbikes GmbH.",
       "summary": "Das Amtsgericht München eröffnete das Insolvenzverfahren über die Black Tea Motorbikes GmbH wegen Zahlungsunfähigkeit am 05.10.2026 um 12:35 Uhr (1513 IN 2588/26) und bestellte Rechtsanwalt Florian Loserth zum Insolvenzverwalter. Die im Beschluss genannte Anmeldefrist für Forderungen beim Insolvenzverwalter ist am 24.11.2026 abgelaufen. Für schriftliche Widersprüche gegen Forderungsanmeldungen beim Insolvenzgericht nennt der Beschluss den 05.01.2027.",
       "sections": [
+        {
+          "id": "dezember-update",
+          "title": "Black Tea Motorbikes: Was das Dezember-Update für Besitzer bedeutet",
+          "paragraphs": [
+            "Der frühere Geschäftsführer Viktor Sommer berichtet, dass der Geschäftsbetrieb der Black Tea Motorbikes GmbH eingestellt wurde. Der neue Shop BTM-Ersatzteile gehört zur VVS Studio UG. Sie verkauft Teile für Bonfire und Wildfire aus begrenzten Beständen, führt Black Tea Motorbikes aber nicht weiter. Dass die alte Herstellerseite erreichbar ist, ist kein Beleg dafür, dass der frühere Shop wieder liefert.",
+            "Nach Sommers Angaben hat ein US-Unternehmen einen Großteil der verbliebenen Ersatzteile gekauft. VVS Studio konnte daraus einen Teil für den eigenen Shop erwerben. Wer der US-Käufer ist, wurde im Bericht nicht genannt. Der neue Shop übernimmt keine offenen Bestellungen, Rückerstattungen oder Garantieverpflichtungen der insolventen GmbH. Für Forderungen gegen diese GmbH ist weiter die Insolvenzverwaltung der Ansprechpartner.",
+            "Laut Anbieter bleibt der Shop mindestens bis zum 31. März 2027 geöffnet. Einzelne Teile können vorher ausverkauft sein; der Shop bestellt ausverkaufte Teile nicht nach. Weil die Kapazität für mobile Inspektionen begrenzt ist, empfiehlt der Anbieter eine Buchung bis zum 31. März. Kläre vorab, ob an deinem Standort ein Termin möglich ist und was geprüft wird. Reparaturen und technische Beratung bietet der Shop nicht an.",
+            "Wenn du ein Teil suchst, halte Modellvariante, Baujahr und eine vorhandene Teilenummer parat. Die Originalunterlagen für Bonfire und Wildfire kannst du herunterladen. Wähle die passende Ausführung: Software- und Drehmomentunterlagen können je nach Modelljahr unterschiedlich sein."
+          ],
+          "links": [
+            {
+              "label": "Offizieller BTM-Ersatzteilshop: Angebot und Hinweise",
+              "href": "https://btm-ersatzteile.com/"
+            },
+            {
+              "label": "Mobile Inspektion: Bedingungen und Verfügbarkeit beim Anbieter",
+              "href": "https://btm-ersatzteile.com/products/service-at-your-home"
+            },
+            {
+              "label": "Ersatzteilkatalog und Shopkontakt",
+              "href": "/ersatzteile#btm-ersatzteile-shop"
+            },
+            {
+              "label": "Bonfire- und Wildfire-Handbücher und Datenblätter",
+              "href": "/quellen#btm-shop-anleitungen"
+            },
+            {
+              "label": "Offene Bestellung oder Rückerstattung: nächste Schritte",
+              "href": "#bestellung"
+            },
+            {
+              "label": "SteckerBiker: Angaben des früheren Geschäftsführers",
+              "href": "https://steckerbiker.de/news/hersteller/black-tea-motorbikes-das-ende-und-die-zukunft-der-fahrer/"
+            }
+          ]
+        },
         {
           "id": "verfahrensstand",
           "title": "Wo prüfst du den Verfahrensstand?",
