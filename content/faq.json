@@ -26,6 +26,42 @@
       "updatedAt": "2026-12-10"
     },
     {
+      "id": "altbestellungen-neuer-shop",
+      "question": "Liefert der neue Shop meine alte Black-Tea-Bestellung oder erstattet er mein Geld?",
+      "answer": "Nein. BTM-Ersatzteile wird von VVS Studio UG betrieben. Der neue Shop übernimmt keine offenen Bestellungen, Rückerstattungen oder Garantieverpflichtungen der Black Tea Motorbikes GmbH. Geht es um eine Forderung gegen diese GmbH, wende dich mit Rechnung, Zahlungsbeleg und bisherigem Schriftverkehr an die Insolvenzverwaltung.",
+      "linkLabel": "Was du bei einer bezahlten Bestellung tun kannst",
+      "linkHref": "/insolvenz#bestellung",
+      "group": "insolvenz-bestellung",
+      "sourceLabel": "BTM-Ersatzteile: keine Übernahme früherer Verpflichtungen",
+      "sourceHref": "https://btm-ersatzteile.com/pages/faq",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "inspektion-bonfire-wildfire",
+      "question": "Kann ich meine Bonfire oder Wildfire noch zur Inspektion anmelden?",
+      "answer": "VVS Studio UG bietet mobile Inspektionen an und empfiehlt wegen begrenzter Kapazität eine Buchung bis zum 31. März 2027. Ob bei dir ein Termin möglich ist und was geprüft wird, klärst du mit dem Anbieter. Der Shop bietet keine Reparaturen oder technische Beratung an und übernimmt keine früheren Garantieansprüche.",
+      "linkLabel": "Inspektion und Teileversorgung im Dezember-Update",
+      "linkHref": "/insolvenz#dezember-update",
+      "group": "ersatzteile-reparatur",
+      "sourceLabel": "BTM-Ersatzteile: Angebot zur mobilen Inspektion",
+      "sourceHref": "https://btm-ersatzteile.com/products/service-at-your-home",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "ersatzteilshop-laufzeit",
+      "question": "Wie lange gibt es die Black-Tea-Ersatzteile noch?",
+      "answer": "Laut Anbieter bleibt BTM-Ersatzteile mindestens bis zum 31. März 2027 geöffnet. Die angebotenen Teile gibt es nur, solange der jeweilige Vorrat reicht. Das Datum ist weder eine Liefergarantie noch eine Zusage, dass Ersatzteile nachproduziert werden.",
+      "linkLabel": "Aktuelle Bezugsquellen für Bonfire und Wildfire",
+      "linkHref": "/ersatzteile#btm-ersatzteile-shop",
+      "group": "ersatzteile-reparatur",
+      "sourceLabel": "BTM-Ersatzteile: Shop-Hinweis zur Öffnungszeit",
+      "sourceHref": "https://btm-ersatzteile.com/pages/faq",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10"
+    },
+    {
       "id": "werkstatt-finden",
       "question": "Wie finde ich eine Werkstatt für meine Bonfire oder Wildfire?",
       "answer": "Sieh dir die Werkstatt-Tipps der Community an und frage vorab nach Erfahrung mit deiner Modellvariante und dem betroffenen Bauteil. Bereite Baujahr, Fehlercode, Symptome und passende Unterlagen vor. Mit unserem Reparatur-Steckbrief kannst du diese Angaben ohne Konto zusammenstellen und selbst an einen Fachbetrieb weitergeben.",
@@ -36,10 +72,12 @@
     {
       "id": "handbuch-schaltplan",
       "question": "Wo finde ich Black Tea Handbücher und Schaltpläne?",
-      "answer": "Der PDF-Index bündelt gesicherte Dokumente. Im Bonfire- und Wildfire-Wiki findest du dazu technische Einordnungen und Quellen. Prüfe Modellvariante und Dokumentstand vor der Verwendung; nicht jede Anleitung gilt für jedes Baujahr. Sichere passende Unterlagen für dein Motorrad zusätzlich lokal.",
-      "linkLabel": "Handbücher und Schaltpläne öffnen",
-      "linkHref": "/pdfs/index.html",
-      "group": "ersatzteile-reparatur"
+      "answer": "Auf der Quellenseite findest du die aktuellen Download-Links zu Bonfire- und Wildfire-Handbüchern und Datenblättern. Der PDF-Index enthält zudem ältere Unterlagen. Prüfe Modellvariante, Baujahr und Versionsnummer vor der Verwendung, besonders bei Software und Drehmomentangaben. Speichere passende Unterlagen für dein Motorrad zusätzlich lokal.",
+      "linkLabel": "Originalunterlagen und ältere PDF-Sammlung öffnen",
+      "linkHref": "/quellen#btm-shop-anleitungen",
+      "group": "ersatzteile-reparatur",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "akku-nicht-erkannt",
@@ -141,11 +179,13 @@
     },
     {
       "question": "Kann Black Tea weitergeführt oder von einem Investor übernommen werden?",
-      "answer": "Das war im Forenthread eine wiederkehrende Hoffnung, ist aber keine bestätigte Zusage. Ob ein Betrieb fortgeführt, verkauft oder beendet wird, entscheidet sich im Verfahren und hängt von Finanzierung, Vermögenswerten und konkreten Angeboten ab. Bis es eine offizielle Mitteilung gibt, solltest du eine mögliche Übernahme nicht als gesichert einplanen.",
-      "linkLabel": "Verfahrensstand und Zuständigkeit prüfen",
-      "linkHref": "/insolvenz#verfahrensstand",
-      "sourceLabel": "Forendiskussion zur Einordnung",
-      "sourceHref": "https://www.elektroroller-forum.de/viewtopic.php?t=48274",
+      "answer": "Nach Angaben des früheren Geschäftsführers wurde der Geschäftsbetrieb eingestellt. VVS Studio UG betreibt einen separaten Ersatzteilshop für begrenzte Bonfire- und Wildfire-Bestände. Das ist keine Übernahme von Black Tea Motorbikes. Der neue Shop übernimmt keine offenen Bestellungen oder Garantieverpflichtungen der insolventen GmbH.",
+      "linkLabel": "Zum Dezember-Update für Besitzer",
+      "linkHref": "/insolvenz#dezember-update",
+      "sourceLabel": "SteckerBiker: Aussagen von Viktor Sommer",
+      "sourceHref": "https://steckerbiker.de/news/hersteller/black-tea-motorbikes-das-ende-und-die-zukunft-der-fahrer/",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
       "id": "fortfuehrung",
       "group": "insolvenz-bestellung"
     },
@@ -194,8 +234,8 @@
     }
   ],
   "pageTitle": "Black Tea FAQ: Insolvenz, Bestellungen & Ersatzteile",
-  "description": "Antworten zur Black Tea Motorbikes Insolvenz, offenen Bestellungen, Forderungen, Ersatzteilen und Reparaturen für Bonfire und Wildfire – mit Quellen und weiterführender Hilfe.",
-  "updatedAt": "2026-12-02",
+  "description": "Antworten zur Black Tea Motorbikes Insolvenz: Wer hilft bei offenen Bestellungen? Wo gibt es Ersatzteile, Inspektionen und Handbücher für Bonfire und Wildfire?",
+  "updatedAt": "2026-12-10",
   "groups": [
     {
       "id": "insolvenz-bestellung",
