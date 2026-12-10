@@ -9,6 +9,7 @@ import { ownerHelpPages, OwnerHelpContent, OwnerHelpLinks, RepairBrief } from '.
 import partsCatalog from '../../research/parts.json';
 import partResearchMap from '../../content/part-research-map.json';
 import partDetailsCatalog from '../../research/parts-details.json';
+import btmShopData from '../../content/btm-shop-offers.json';
 import siteConfig from './site-config.json';
 import { communityMapCountries, communityMapSubdivisions, communityMapViewBox, getCommunityMapPoint, type CommunityMapModel, type CommunityMapRegion, type PostalCountry } from './community-map';
 import { cleanWebMcpText, searchBtmKnowledge, webMcpExcerpt, type WebMcpKnowledgeEntry } from './webmcp-search';
@@ -452,6 +453,11 @@ const sourceLinks = [
     title: 'Wildfire-Datenblätter',
     detail: 'Lokaler PDF-Index mit Schaltplänen, Software und Datenblättern',
     href: '/pdfs/index.html',
+  },
+  {
+    title: 'BTM-Ersatzteile · Anleitungen',
+    detail: 'Externe Quelle für deutsche Bonfire- und Wildfire-Handbücher sowie modell- und versionsabhängige Datenblätter; geprüft am 10.12.2026.',
+    href: 'https://btm-ersatzteile.com/pages/anleitungen',
   },
   {
     title: 'Technische Daten',
@@ -3697,6 +3703,7 @@ function HomePage() {
             </div>
             <a className="button button-ghost" href="/ersatzteile">Alle Ersatzteile ansehen ↗</a>
           </div>
+          <p><a href="/ersatzteile#btm-ersatzteile-shop">Neuer Bezugsweg: Restbestände für Bonfire und Wildfire ↗</a></p>
           <p className="parts-section-lede">Vom Bremsbelag bis zum Ladestecker: Finde Teile für dein Modell, vergleiche Alternativen und profitiere von den Einbauerfahrungen anderer Rider. Bereits gefundene Bezugslinks helfen dir bei der Suche.</p>
         </section>
 
@@ -3780,6 +3787,7 @@ function SourcesPage() {
               <span className="source-stamp">OPEN<br />NOTES</span>
             </div>
             <p className="sources-local-note"><strong>Ersatzteil-Archiv:</strong> Die historischen Shop-Daten werden auf dieser Website lokal aus unserem gesicherten Datensatz angezeigt. Externe Archivseiten sind dafür nicht erforderlich; sie dienen nur der internen Nachvollziehbarkeit der Recherche.</p>
+            <BtmShopDocumentation />
             <SourceList />
             <p className="sources-disclaimer">Dieses Projekt ist unabhängig und keine Rechts-, Garantie- oder Reparaturberatung. Bitte sicherheitsrelevante Arbeiten nur durch qualifizierte Fachbetriebe durchführen lassen.</p>
           </div>
@@ -6804,6 +6812,57 @@ function CommunityPage() {
   );
 }
 
+const btmShopOrigin = 'https://btm-ersatzteile.com';
+const btmShopContact = 'hi@btm-ersatzteile.com';
+const btmShopOffersByPart = new Map(
+  btmShopData.offers.flatMap((offer) => offer.archiveSlug ? [[offer.archiveSlug, offer] as const] : []),
+);
+const shopOfferFor = (slug: string) => btmShopOffersByPart.get(slug);
+const hasPartSource = (part: HistoricalShopPart) => Boolean(shopOfferFor(part.id) || part.purchaseOptions?.length);
+
+function ShopOffer({ offer }: { offer: typeof btmShopData.offers[number] }) {
+  return (
+    <div>
+      <a href={`${btmShopOrigin}/products/${offer.slug}`} rel="nofollow">
+        {offer.title} bei BTM-Ersatzteile ↗
+      </a>
+      <p>{offer.note}</p>
+    </div>
+  );
+}
+
+function BtmShopDocumentation() {
+  return (
+    <section id="btm-shop-anleitungen" aria-labelledby="btm-shop-anleitungen-heading">
+      <h3 id="btm-shop-anleitungen-heading">Handbücher und Datenblätter beim Ersatzteilshop</h3>
+      <p>Externe Quelle, geprüft am 10.12.2026. Die beiden deutschen Shop-Handbücher mit je 13 Seiten sind von unseren älteren Archiv- und Community-Ausgaben zu unterscheiden.</p>
+      <ul>
+        <li><a href={`${btmShopOrigin}/pages/anleitungen`}>Deutsche Handbücher für Bonfire und Wildfire ↗</a></li>
+        <li><a href={`${btmShopOrigin}/pages/bonfire-datenblatter`}>Bonfire-Datenblätter ↗</a>: Kabelbaum, Standard- und Performance-Software, Drehmomente.</li>
+        <li><a href={`${btmShopOrigin}/pages/wildfire-datenblatter`}>Wildfire-Datenblätter ↗</a>: Drehmomente getrennt nach 2025 und 2026; die Softwarebezeichnung auf der Seite und im PDF weicht ab.</li>
+      </ul>
+      <p>Vor der Nutzung Modell, Baujahr und Dokumentversion abgleichen. Ein für beide Modelle verlinkter Download ist keine Freigabe zur Übernahme. Software und sicherheitskritische Angaben fachlich zuordnen lassen. <a href="/pdfs/index.html">Lokal gesicherte Ausgaben</a>.</p>
+    </section>
+  );
+}
+
+function BtmShopNotice({ showOtherOffers = false }: { showOtherOffers?: boolean }) {
+  return (
+    <aside id="btm-ersatzteile-shop" className="parts-catalog-note btm-shop-notice card-doodle" aria-label="Separater Ersatzteilshop">
+      <span className="sourcing-badge">eigener Händler · Stand {btmShopData.checkedAt.split('-').reverse().join('.')}</span>
+      <h2>Bonfire- und Wildfire-Ersatzteile im neuen Shop</h2>
+      <p>BTM-Ersatzteile wird von der VVS Studio UG betrieben. Der Shop verkauft einen Teil der ehemaligen Bestände, solange Vorrat reicht. Er ist nicht der Nachfolger der insolventen Black Tea Motorbikes GmbH und übernimmt keine früheren Bestellungen oder Garantien.</p>
+      <p><a href={`${btmShopOrigin}/collections/frontpage`} rel="nofollow">Zum Ersatzteilshop ↗</a>{' · '}<a href={`mailto:${btmShopContact}`}>{btmShopContact}</a>{' · '}<a href={`${btmShopOrigin}/policies/contact-information`}>Offizielle Kontaktinformationen ↗</a></p>
+      <p>Aktuellen Bestand und Preis im Shop prüfen. Bei unklarer Passform dort nach Baujahr, Ausführung und Hersteller-Teilenummer fragen. Unsere alten Katalogdaten bleiben getrennt erhalten.</p>
+      <p><a href="/quellen#btm-shop-anleitungen">Handbücher und Datenblätter des Shops ↗</a></p>
+      {showOtherOffers && <details>
+        <summary>Shop-Angebote ohne eindeutiges Gegenstück im Archiv</summary>
+        <ul>{btmShopData.offers.filter((offer) => !offer.archiveSlug).map((offer) => <li key={offer.slug}><ShopOffer offer={offer} /></li>)}</ul>
+      </details>}
+    </aside>
+  );
+}
+
 function PartsPage() {
   const [filter, setFilter] = useState<PartsFilter>('Alle');
   const [query, setQuery] = useState('');
@@ -6820,8 +6879,8 @@ function PartsPage() {
       const searchable = `${part.title} ${part.category} ${part.model} ${part.variants?.join(' ') ?? ''}`.toLowerCase();
       return matchesFilter && (!normalizedQuery || searchable.includes(normalizedQuery));
     }).sort((a, b) => {
-      const aHasLink = a.purchaseOptions?.length ? 0 : 1;
-      const bHasLink = b.purchaseOptions?.length ? 0 : 1;
+      const aHasLink = hasPartSource(a) ? 0 : 1;
+      const bHasLink = hasPartSource(b) ? 0 : 1;
       return aHasLink - bHasLink || a.title.localeCompare(b.title, 'de', { sensitivity: 'base' });
     });
   }, [filter, query]);
@@ -6840,11 +6899,12 @@ function PartsPage() {
           <div className="parts-page-facts">
             <div><strong>{historicalShopParts.length}</strong><span>historische Shop-Einträge</span></div>
             <div><strong>7</strong><span>Kategorien</span></div>
-            <div><strong>{historicalShopParts.filter((part) => part.purchaseOptions?.length).length}</strong><span>Produkte mit Bezugslink</span></div>
+            <div><strong>{historicalShopParts.filter(hasPartSource).length}</strong><span>Produkte mit Bezugslink</span></div>
           </div>
         </section>
 
         <section className="parts-catalog-section section-pad">
+          <BtmShopNotice showOtherOffers />
           <div className="toolbar card-doodle parts-page-toolbar">
             <label className="search-box">
               <span aria-hidden="true">⌕</span>
@@ -6900,12 +6960,13 @@ function PartCard({ part, index }: { part: HistoricalShopPart; index: number }) 
 }
 
 function PartAvailabilityBadge({ part }: { part: HistoricalShopPart }) {
-  if (!part.purchaseOptions?.length) return null;
+  if (!hasPartSource(part)) return null;
 
   return <span className="part-availability-badge" title="Ein Bezugslink ist hinterlegt. Das bestätigt weder Lieferbarkeit noch Fahrzeugpassform.">↗ Bezugslink</span>;
 }
 
 function PartDetailPage({ part }: { part: HistoricalShopPart }) {
+  const shopOffer = shopOfferFor(part.id);
   useEffect(() => {
     document.title = `${part.title} — Ersatzteil — Black Tea Motorbikes – Hilfe`;
     window.scrollTo(0, 0);
@@ -6953,9 +7014,15 @@ function PartDetailPage({ part }: { part: HistoricalShopPart }) {
               </section>
             </div>
 
+              {shopOffer && <section className="part-buy-section">
+                <div className="eyebrow handwritten">Händlerangebot · separat vom Archiv</div>
+                <h2>BTM-Ersatzteile (VVS Studio UG)</h2>
+                <ShopOffer offer={shopOffer} />
+                <p className="part-buy-note">Geprüft am {btmShopData.checkedAt.split('-').reverse().join('.')}. Preis, Lagerbestand und Passform bitte direkt beim Händler prüfen. <a href="/ersatzteile#btm-ersatzteile-shop">Kontakt und Hinweise zum Shop</a>.</p>
+              </section>}
               <section className="part-buy-section">
               <div className="eyebrow handwritten">Bezugsoptionen</div>
-              <h2>{part.purchaseOptions?.length ? (part.purchaseHeading ?? `Bezugsquellen für ${part.title}`) : 'Aktuell nichts Passendes gefunden'}</h2>
+              <h2>{part.purchaseOptions?.length ? (part.purchaseHeading ?? `Bezugsquellen für ${part.title}`) : shopOffer ? 'Keine weitere Bezugsquelle dokumentiert' : 'Aktuell nichts Passendes gefunden'}</h2>
               {(part.purchaseStatus === 'manual-match' || part.purchaseStatus === 'candidate') && <p className="part-buy-note">{part.purchaseNote}</p>}
               {part.purchaseOptions?.length ? <div className="part-buy-grid">
                 {part.purchaseOptions.map((option) => <a key={option.href} className={`part-buy-card ${new URL(option.href).hostname === 'www.amazon.de' ? 'amazon' : 'fallback'}`} href={option.href} target="_blank" rel="nofollow noreferrer">
@@ -6963,7 +7030,7 @@ function PartDetailPage({ part }: { part: HistoricalShopPart }) {
                   <strong>{option.label} ↗</strong>
                   <small>{option.fitStatus ?? part.confidence}</small>
                 </a>)}
-              </div> : <div className="part-no-purchase"><span className="part-buy-label">Noch kein passender Link</span><strong>Momentan haben wir keinen passenden Artikel gefunden.</strong><p>{part.purchaseNote}</p></div>}
+              </div> : <div className="part-no-purchase"><span className="part-buy-label">Noch kein passender Link</span><strong>{shopOffer ? 'Neben dem Händlerangebot oben ist kein weiterer passender Link dokumentiert.' : 'Momentan haben wir keinen passenden Artikel gefunden.'}</strong><p>{part.purchaseNote}</p></div>}
             </section>
 
             <PartResearchNotes slug={part.id} />

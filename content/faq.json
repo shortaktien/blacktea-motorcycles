@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-10",
   "items": [
     {
       "question": "Ist Black Tea Motorbikes insolvent?",
@@ -16,10 +16,14 @@
     {
       "id": "ersatzteile-finden",
       "question": "Wo bekomme ich Ersatzteile für Black Tea Bonfire und Wildfire?",
-      "answer": "Beginne im historischen Ersatzteilkatalog mit Modell, Baujahr und Bauteilbezeichnung. Die Detailseiten zeigen vorhandene Archivquellen, Varianten und den jeweiligen Bezugsstatus. Historische Preise und Lagerangaben sind nicht aktuell. Kläre Passform und Lieferbarkeit für dein konkretes Fahrzeug mit Anbieter oder Fachbetrieb. Auf der Teileseite kannst du eine Anfrage mit dem dokumentierten Teilenamen erstellen.",
-      "linkLabel": "Ersatzteile richtig zuordnen",
-      "linkHref": "/hilfe/ersatzteil-finden",
-      "group": "ersatzteile-reparatur"
+      "answer": "BTM-Ersatzteile (VVS Studio UG) bietet Restbestände für Bonfire und Wildfire an. Der Shop ist kein Nachfolger der insolventen Black Tea Motorbikes GmbH. Unser Katalog trennt aktuelle Bezugslinks von historischen Preisen und Varianten. Prüfe Modell, Baujahr, Ausführung und aktuelle Lieferbarkeit direkt beim Anbieter.",
+      "linkLabel": "Ersatzteilkatalog und Shopkontakt öffnen",
+      "linkHref": "/ersatzteile#btm-ersatzteile-shop",
+      "group": "ersatzteile-reparatur",
+      "sourceLabel": "BTM-Ersatzteile: offizielle Kontaktinformationen",
+      "sourceHref": "https://btm-ersatzteile.com/policies/contact-information",
+      "reviewedAt": "2026-12-10",
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "werkstatt-finden",
