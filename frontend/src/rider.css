@@ -1,0 +1,90 @@
+body { min-width: 0; }
+.site-header { gap: 16px; }
+@media (max-width: 365px) {
+  .hero .rider-intro .eyebrow { font-size: 10px; }
+  .hero .rider-intro .bike-button { padding-inline: 5px; }
+  .hero .rider-shortcuts a { padding-inline: 6px; font-size: 13px; }
+  .hero h1 { font-size: 39px; }
+}
+.site-header .main-nav { gap: 16px; white-space: nowrap; }
+.rider-account, .rider-mobile, .rider-menu > div { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.rider-account { white-space: nowrap; }
+.rider-mobile, .rider-intro .bike-button { display: none; }
+.rider-verified { color: #155336; background: #e0f3e7; padding: 5px 8px; border-radius: 6px; font-size: 13px; }
+@media (min-width: 1161px) and (max-width: 1370px) { .rider-account .account-menu-name { display: none; } }
+.bike-button, .rider-mobile button, .rider-search button, .rider-link, .rider-menu nav button {
+  min-height: 44px; cursor: pointer; border: 0; background: none; color: var(--ink); font-weight: 720; font-size: 14px;
+}
+.bike-button { border: 1px solid var(--line); padding: 6px 12px; border-radius: 12px; }
+.rider-link { padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.rider-dialog {
+  width: min(440px, 94vw); color: var(--charcoal); background: var(--paper); border: 2px solid var(--ink);
+  padding: clamp(16px,4vw,28px); border-radius: 18px; max-height: 90dvh; overscroll-behavior: contain;
+}
+.rider-dialog::backdrop { background: rgba(25,21,56,.48); }
+body:has(.rider-dialog[open]) { overflow: hidden; }
+.rider-dialog h2, .rider-updates h2 { font-size: clamp(26px,3vw,34px); margin: 0 0 12px; }
+.rider-dialog p, .rider-collapse p { line-height: 1.55; }
+.rider-dialog .comment-form { margin: 0; padding: 0; }
+.rider-menu > div { justify-content: space-between; }
+.rider-menu nav { margin-block: 12px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 14px; }
+.rider-menu nav > * { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 620; text-decoration: none; padding: 6px 0; overflow-wrap: anywhere; }
+.hero { min-height: 0; padding-block: 46px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 48px; }
+.hero h1 { font-size: clamp(42px,5.25vw,68px); margin: 8px 0 16px; }
+.hero .hero-lede { font-size: 17px; line-height: 1.5; margin-bottom: 22px; }
+.hero .hero-doodle { min-height: 0; }
+.hero .micro-note { margin: 16px 0 0; }
+.rider-search label { display: block; font-size: 18px; font-weight: 750; margin-bottom: 9px; letter-spacing: -.025em; }
+.rider-search > div:first-of-type { display: flex; padding: 4px; background: white; border-radius: 12px; border: 2px solid var(--ink); box-shadow: 3px 4px var(--ink-soft); }
+.rider-search input { font-size: 16px; border: none; min-width: 0; width: 100%; padding-inline: 10px; }
+.rider-search button, .rider-mobile button { padding: 0 16px; background: var(--ink); color: white; border-radius: 8px; }
+.rider-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 18px; }
+.rider-shortcuts a { display: flex; align-items: center; justify-content: space-between; min-height: 47px; font-size: 15px; font-weight: 650; color: var(--ink-deep); text-decoration: none; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--line); }
+.rider-shortcuts a:hover, .bike-button:hover, .rider-menu nav a:hover { background: var(--ink-soft); }
+.rider-shortcuts a span { color: var(--ink); }
+.rider-hints { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 10px 0 20px; }
+.rider-search .rider-hints { display: grid; }
+.rider-hints a, .rider-updates a { display: flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--ink-deep); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; padding-block: 7px; overflow-wrap: anywhere; }
+.rider-updates { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 48px; border-top: 1px solid var(--line); padding-top: 32px; }
+.rider-updates a { text-decoration: none; border-bottom: 1px solid var(--line); }
+.rider-updates a:hover { text-decoration: underline; }
+.rider-collapse { margin: 14px 0; }
+.rider-collapse summary { padding-block: 14px; color: var(--ink); font-weight: 700; cursor: pointer; }
+.more-docs { margin-top: 24px; }
+.rider-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font-size: 14px; margin: 0 0 24px; }
+.rider-filters label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; font-weight: 620; cursor: pointer; }
+.rider-filters input { width: 20px; height: 20px; accent-color: var(--ink); }
+.rider-filters select, .rider-collapse select, .rider-dialog select { min-height: 44px; border: 1px solid var(--line); padding: 6px; background: white; border-radius: 8px; color: var(--charcoal); font: inherit; }
+.rider-badge { font-size: 12px; color: var(--muted); }
+.parts-page-toolbar { margin-bottom: 10px; }
+.part-availability-badge { background: var(--ink-soft); color: var(--ink-deep); border-color: var(--line); }
+.part-availability-badge[data-source="candidate"] { background: #fff1bd; color: #704300; border-color: #bc9348; }
+#frage, #wissen, #steckbrief, #akkuversand, #chronik { scroll-margin-top: 100px; }
+@media (max-width: 1160px) {
+  .site-header { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 16px; }
+  .site-header .main-nav, .rider-account, .bug-report-trigger { display: none; }
+  .rider-intro { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .rider-intro .bike-button { display: block; min-height: 44px; font-size: 13px; }
+  .rider-mobile { display: flex; font-size: 14px; gap: 12px; }
+  .rider-mobile a { color: var(--ink); text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
+  .rider-mobile button { padding: 0 12px; }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0,1fr); gap: 22px; padding-block: 28px; }
+  .hero .hero-doodle { max-width: 540px; justify-self: center; }
+}
+@media (max-width: 640px) {
+  .site-header .wordmark { font-size: 15px; gap: 7px; }
+  .hero .hero-lede { font-size: 16px; }
+  .rider-search button { padding: 0 11px; }
+  .rider-search input { padding-inline: 6px; }
+  .rider-shortcuts a { padding-inline: 9px; letter-spacing: -.025em; font-size: 14px; }
+  .rider-updates { grid-template-columns: 1fr; gap: 24px; }
+  .home-discover { padding-bottom: 30px; }
+  .parts-page-hero { padding-block: 22px 10px; }
+  .parts-page-hero > p { line-height: 1.4; margin-bottom: 10px; }
+  .rider-filters { gap: 4px 12px; }
+  .filter-tab { min-height: 44px; }
+  .rider-filters select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

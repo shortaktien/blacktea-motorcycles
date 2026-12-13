@@ -1,3 +1,4 @@
+import { useBike, useBrief } from './Rider';
 import { useId, useState } from 'react';
 import ownerHelp from '../../content/owner-help.json';
 import { EditorialNote, formatEditorialDate } from './EditorialNote';
@@ -66,14 +67,17 @@ export function OwnerHelpContent({ page }: { page: OwnerHelpPageData }) {
 
 export function RepairBrief({ partTitle = '', model = '', sourcePath = '' }: { partTitle?: string; model?: string; sourcePath?: string }) {
   const id = useId();
-  const [fields, setFields] = useState({ model, year: '', component: partTitle, symptom: '', circumstances: '', tried: '' });
+  const { bike } = useBike();
+  const { fields, save, available, edited } = useBrief(sourcePath || 'werkstatt', {
+    model: bike.model || model, year: bike.year, component: partTitle, symptom: '', circumstances: '', tried: '',
+  });
   const [notice, setNotice] = useState('');
   const field = (name: keyof typeof fields, label: string, multiline = false) => <label htmlFor={`${id}-${name}`}>
     {label}
     {multiline ? <textarea id={`${id}-${name}`} value={fields[name]} maxLength={2000} rows={3} onChange={(event) => update(name, event.target.value)} />
       : <input id={`${id}-${name}`} value={fields[name]} maxLength={160} onChange={(event) => update(name, event.target.value)} />}
   </label>;
-  const update = (name: keyof typeof fields, value: string) => { setFields((previous) => ({ ...previous, [name]: value })); setNotice(''); };
+  const update = (name: keyof typeof fields, value: string) => { save({ ...fields, [name]: value }); setNotice(''); };
   const text = [
     partTitle ? `Teileanfrage: ${partTitle}` : 'Reparaturanfrage: Black Tea Motorbikes',
     `Modell / Variante: ${fields.model.trim() || '[bitte ergänzen]'}`,
@@ -104,7 +108,8 @@ export function RepairBrief({ partTitle = '', model = '', sourcePath = '' }: { p
   return <section className="repair-brief card-doodle" id="steckbrief" aria-labelledby={`${id}-title`}>
     <div className="eyebrow handwritten">vorbereiten · kopieren · selbst weitergeben</div>
     <h2 id={`${id}-title`}>{partTitle ? `Teileanfrage für ${partTitle}` : 'Dein Reparatur-Steckbrief'}</h2>
-    <p>Die Eingaben bleiben in dieser geöffneten Seite und gehen beim Neuladen verloren. Kopiere oder lade deinen Steckbrief herunter. Es wird nichts versendet. Bitte keine vollständige FIN, Adresse oder Zahlungsdaten eintragen.</p>
+    <p>{available ? 'Dein Entwurf bleibt in diesem Tab beim Seitenwechsel und Neuladen erhalten.' : 'Speichern ist blockiert. Kopiere deinen Steckbrief vor dem Seitenwechsel.'} Es wird nichts versendet. Bitte keine vollständige FIN, Adresse oder Zahlungsdaten eintragen.</p>
+    {edited && <button className="rider-link" type="button" onClick={() => { save(null); setNotice(''); }}>Entwurf verwerfen</button>}
     <div className="repair-brief-fields">
       {field('model', 'Modell und Variante')}{field('year', 'Baujahr (falls bekannt)')}
       {field('component', 'Bauteil oder Teilenummer')}{field('symptom', 'Beobachtung und Fehlercode', true)}
@@ -113,6 +118,6 @@ export function RepairBrief({ partTitle = '', model = '', sourcePath = '' }: { p
     <label className="repair-brief-preview" htmlFor={`${id}-preview`}>Vorschau zum Kopieren<textarea id={`${id}-preview`} value={text} readOnly rows={12} /></label>
     <div className="hero-actions"><button className="button button-ink" type="button" onClick={copy}>Steckbrief kopieren</button><button className="button button-ghost" type="button" onClick={download}>Als Textdatei herunterladen</button></div>
     <p className="repair-brief-notice" role="status">{notice}</p>
-    <a href="/werkstaetten">Passende Werkstatt suchen ↗</a>
+    <a href="/werkstaetten">Werkstattliste ansehen ↗</a>
   </section>;
 }
