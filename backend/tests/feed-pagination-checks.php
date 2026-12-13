@@ -20,6 +20,45 @@ $pageRequest = static fn (array $query = []): Request => Request::create('/api/c
 $as(null);
 try {
     $seed();
+    $gap = static fn (array $body): Request => Request::create('/api/search-gap', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($body));
+    $status($controller->reportSearchGap($gap(['topic' => 'akku', 'text' => 'private'])), 400, 'No free text');
+    $status($controller->reportSearchGap($gap(['topic' => 'unknown'])), 400, 'Fixed topics only');
+    $status($controller->reportSearchGap($gap(['topic' => 'akku'])), 200, 'Count anonymous topic');
+    $assert($community->read()['searchGaps'] === ['akku' => 1], 'Only aggregate persisted');
+    $community->update(static function (array &$data): void {
+        foreach ($data['comments'] as $i => &$comment) {
+            $comment['section'] = $i % 2 === 0 ? 'suche' : 'biete';
+        }
+    });
+    $offers = $json($controller->communityActivity($pageRequest(['thema' => 'biete'])));
+    $assert($offers['totalCount'] === 37 && array_unique(array_column($offers['activities'], 'postTopic')) === ['biete'], 'Filter before pagination');
+    $assert($json($controller->communityActivity($pageRequest(['thema' => 'geloest'])))['totalCount'] === 0, 'No false solutions');
+    $status($controller->communityActivity($pageRequest(['thema' => 'bad'])), 400, 'Unknown filter rejected');
+    $community->update(static function (array &$data) use ($fixture): void {
+        $data['comments'][0]['guide'] = 'hilfe-anfragen';
+        $data['comments'][0]['kind'] = 'repair_request';
+        $data['comments'][1]['guide'] = 'hilfe-anfragen';
+        $data['comments'][1]['kind'] = 'repair_answer';
+        $data['comments'][1]['parentId'] = $fixture[0]['id'];
+    });
+    $as($owner);
+    $status($controller->chooseRepairSolution($fixture[0]['id'], $request('POST', ['answerId' => $fixture[1]['id']])), 200, 'Owner selects approved answer');
+    $as(null);
+    $solved = $json($controller->communityActivity($pageRequest(['thema' => 'geloest'])));
+    $assert(array_column($solved['activities'], 'id') === [$fixture[1]['id']], 'Solved feed selects only the winning answer');
+    $assert(!isset($solved['searchGaps']), 'Topic counts stay out of public feed');
+    $as($owner);
+    foreach (['suche', 'biete', 'region'] as $i => $kind) {
+        $submission = Request::create('/api/comments', 'POST', [
+            'guide' => 'community-erfahrungen', 'kind' => 'comment', 'section' => $kind,
+            'body' => 'Nur ein lokaler Testbeitrag.',
+        ], [], [], ['HTTP_X_CSRF_TOKEN' => 'test-csrf', 'REMOTE_ADDR' => '192.0.2.' . (100 + $i)]);
+        $status($controller->createComment($submission), 201, 'Member submits ' . $kind);
+        $filtered = $json($controller->communityActivity($pageRequest(['thema' => $kind])));
+        $assert($filtered['activities'][0]['postTopic'] === $kind, 'New post visible in ' . $kind);
+    }
+    $as(null);
+    $seed();
     $first = $json($controller->communityActivity($pageRequest()));
     $assert(count($first['activities']) === 10 && $first['totalCount'] === 75, 'First page is exactly 10 of 75 posts');
     $assert($first['hasMore'] && is_string($first['nextCursor']), 'First page returns next cursor');

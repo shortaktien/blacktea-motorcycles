@@ -26,17 +26,49 @@ function getWebMcpQueryTerms(query: string): string[] {
     .filter((term) => term.length > 1);
 }
 
-function webMcpSearchText(entry: WebMcpKnowledgeEntry): string {
-  return normalizeWebMcpText(`${entry.title} ${entry.text}`);
+// Correct familiar terms only. Preserve model numbers and numeric error codes.
+const dictionary = ['akkuversand', 'versenden', 'verschicken', 'einschicken', 'batterie', 'ladegerät',
+  'bremsbeläge', 'display', 'bonfire', 'wildfire', 'controller', 'fehlercode', 'werkstatt', 'handbuch', 'insolvenz'];
+function oneEdit(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length > b.length) return oneEdit(b, a);
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
+  return a.slice(i + 1) === b.slice(i + 1)
+    || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
 }
 
-function webMcpMatches(entry: WebMcpKnowledgeEntry, query: string): boolean {
-  const searchText = webMcpSearchText(entry);
-  const normalizedQuery = normalizeWebMcpText(query);
-  if (searchText.includes(normalizedQuery)) return true;
+const aliases: Record<string, string> = {
+  akkuversand: 'akku versand', batterieversand: 'akku versand', batterie: 'akku', akkus: 'akku',
+  versenden: 'versand', verschicken: 'versand', schicken: 'versand', einschicken: 'versand',
+  rückversand: 'versand', werkstätten: 'werkstatt', bremsbelaege: 'bremsbeläge', ladegeraet: 'ladegerät',
+};
 
-  const terms = getWebMcpQueryTerms(query);
-  return terms.length > 0 && terms.every((term) => searchText.includes(term));
+export function searchTerms(value: string) {
+  return getWebMcpQueryTerms(value.slice(0, 120)).flatMap(word => {
+    const term = word.length >= 5 && !/\d/.test(word) && !dictionary.includes(word)
+      ? dictionary.find(candidate => oneEdit(word, candidate)) ?? word : word;
+    return Object.prototype.hasOwnProperty.call(aliases, term) ? aliases[term].split(' ') : [term];
+  });
+}
+
+export function rankKnowledge<T extends WebMcpKnowledgeEntry>(entries: T[], query: string, scope: WebMcpScope): T[] {
+  const raw = normalizeWebMcpText(query.trim().slice(0, 120));
+  if (!raw) return [];
+  const terms = searchTerms(raw);
+  const shipping = terms.includes('versand') && terms.some(t => t.includes('akku'));
+  return entries.flatMap(entry => {
+    if (scope !== 'all' && entry.kind !== scope) return [];
+    const title = normalizeWebMcpText(entry.title);
+    const text = title + ' ' + normalizeWebMcpText(entry.text);
+    const exact = text.includes(raw);
+    const direct = shipping && entry.href.endsWith('#akkuversand');
+    if (!direct && !exact && (!terms.length || !terms.every(term => text.includes(term) || (term === 'akku' && text.includes('batterie'))))) return [];
+    const score = (direct ? 100 : 0) + (title.includes(raw) ? 20 : 0) + (exact ? 10 : 0)
+      + terms.filter(t => title.includes(t)).length * 3;
+    return [{ entry, score }];
+  }).sort((a,b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, 'de')).map(item => item.entry);
 }
 
 export function webMcpExcerpt(text: string, query: string): string {
@@ -75,15 +107,12 @@ export function searchBtmKnowledge(
     return JSON.stringify({ ok: false, message: 'Bitte gib einen Suchbegriff für FAQ, Wiki, PDFs oder Reparaturhilfe an.' });
   }
 
-  const matches = entries.filter((entry) => {
-    if (scope !== 'all' && entry.kind !== scope) return false;
-    return webMcpMatches(entry, query);
-  });
+  const matches = rankKnowledge(entries, query, scope);
   const results = matches.slice(0, 4).map((entry) => ({
     type: entry.kind,
     title: entry.title,
     excerpt: webMcpExcerpt(entry.text, query),
-    url: `${siteOrigin}${entry.href}`,
+    url: new URL(entry.href, siteOrigin).href,
   }));
 
   return JSON.stringify({

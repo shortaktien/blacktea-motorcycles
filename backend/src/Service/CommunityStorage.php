@@ -294,6 +294,7 @@ final class CommunityStorage
 
         return [
             'feedback' => $feedback,
+            'searchGaps' => is_array($data['searchGaps'] ?? null) ? $data['searchGaps'] : [],
             'comments' => $comments,
             'workshops' => $workshops,
             'bugReports' => $bugReports,

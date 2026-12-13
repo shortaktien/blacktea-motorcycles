@@ -127,6 +127,14 @@ for (const [query, scope, href] of [
   const result = JSON.parse(searchBtmKnowledge(webMcpKnowledgeEntries, 'https://btm-community.de', query, scope));
   assert.ok(result.results.some((entry) => entry.url === `https://btm-community.de${href}`), `${query}: actual production search must find ${href}`);
 }
+for (const query of ['Akku Versand', 'Akkuversand', 'Akku versenden', 'Akku verschicken', 'Batterie einschicken', 'Akkuversnad']) {
+  const match = JSON.parse(searchBtmKnowledge(webMcpKnowledgeEntries, 'https://btm-community.de', query, 'all'));
+  assert.equal(match.results[0]?.url, 'https://btm-community.de/hilfe/werkstatt-vorbereiten#akkuversand', query);
+}
+assert.match(htmlFor('/ersatzteile/bremsbelage'), /Sicherheitskritisch/);
+assert.doesNotMatch(htmlFor('/ersatzteile/bremsbelage'), /Passform bestätigt/);
+assert.ok(htmlFor('/ersatzteile').indexOf('Nur mit Bezugslink') < htmlFor('/ersatzteile').indexOf('Separater Ersatzteilshop'));
+assert.match(htmlFor('/'), /Wobei brauchst du Hilfe/);
 assert.match(htmlFor('/ersatzteile/display'), /Teileanfrage für Display/);
 assert.match(htmlFor('/profil'), /name="robots" content="noindex,follow,noarchive"/);
 assert.doesNotMatch(htmlFor('/profil'), /rel="canonical"|id="site-jsonld"/);

@@ -12,7 +12,8 @@ import partDetailsCatalog from '../../research/parts-details.json';
 import btmShopData from '../../content/btm-shop-offers.json';
 import siteConfig from './site-config.json';
 import { communityMapCountries, communityMapSubdivisions, communityMapViewBox, getCommunityMapPoint, type CommunityMapModel, type CommunityMapRegion, type PostalCountry } from './community-map';
-import { cleanWebMcpText, searchBtmKnowledge, webMcpExcerpt, type WebMcpKnowledgeEntry } from './webmcp-search';
+import { BikeButton, BikeProvider, models, relevance, useBike } from './Rider';
+import { rankKnowledge, searchTerms, cleanWebMcpText, searchBtmKnowledge, webMcpExcerpt, type WebMcpKnowledgeEntry } from './webmcp-search';
 import { sourceKindFromType, sourceKindLabel, type SourceReference } from './source-reference';
 import { getOptionalServicesChoice, setOptionalServiceConsent } from './optional-services';
 
@@ -248,6 +249,8 @@ type PartResearchEntry = {
   service_leads?: string[];
   confidence?: string;
   safety_class?: string;
+  // Only for variant-specific editorial evidence. Store links and comments never qualify.
+  verified_fit?: { model: BikeModel; year: number; source: string };
   purchase_status?: 'confirmed' | 'manual-match' | 'candidate' | 'not-found';
   purchase_note?: string;
   purchase_heading?: string;
@@ -285,6 +288,7 @@ type HistoricalShopPart = {
   compatibilityNote: string;
   confidence: string;
   safetyClass: string;
+  verifiedFit?: PartResearchEntry['verified_fit'];
   purchaseStatus: 'confirmed' | 'manual-match' | 'candidate' | 'not-confirmed';
   purchaseNote: string;
   purchaseHeading?: string;
@@ -372,6 +376,7 @@ type CommunityActivity = {
   viewerReported: boolean;
   replyCount: number;
   id: string;
+  postTopic?: PostTopic | null;
   type: 'solution' | 'repair_request' | 'repair_answer' | 'wiki' | 'experience' | 'community';
   title: string;
   body: string;
@@ -858,6 +863,7 @@ const historicalShopParts: HistoricalShopPart[] = partsCatalog.historical_produc
     historicalSummary: partSummaryOverrides[slug] ?? research?.specification_lead ?? summarizePartArchive({ title, model, variants: archivedVariants?.length ? archivedVariants : research?.variants ?? details?.variants, timestamp: archived?.timestamp }),
     compatibilityNote: research?.compatibility_note ?? 'Die archivierten Angaben ersetzen keine Passformprüfung. Vor einer Bestellung Modellvariante, Maße, Befestigung, Stecker und Zulassung am Fahrzeug abgleichen.',
     confidence: research?.confidence ?? 'historischer Produktname; aktuelle Verfügbarkeit ungeprüft',
+    verifiedFit: research?.verified_fit,
     safetyClass: research?.safety_class ?? partSafetyByCategory[category],
     purchaseStatus: research?.purchase_status === 'manual-match' && hasPurchaseOptions ? 'manual-match' : candidatePurchase ? 'candidate' : confirmedPurchase ? 'confirmed' : 'not-confirmed',
     purchaseNote: research?.purchase_note ?? 'Wenn du einen passenden Artikel gefunden und erfolgreich eingebaut hast, schreib uns gern in die Kommentare. Wir prüfen den Hinweis und ergänzen ihn, wenn er sich als passend bestätigt.',
@@ -2172,6 +2178,10 @@ function getRelatedKnowledge(article: WikiArticle): RelatedKnowledgeItem[] {
 }
 
 export const webMcpKnowledgeEntries: WebMcpKnowledgeEntry[] = [
+  ...ownerHelpPages.flatMap(page => page.sections.filter(section => section.id === 'akkuversand').map(section => ({
+    kind: 'owner' as const, title: section.title, href: page.path + '#' + section.id,
+    text: ['Akkuversand', ...section.paragraphs].join(' '),
+  }))),
   ...ownerHelpPages.map((page) => ({
     kind: 'owner' as const, title: page.title, href: page.path,
     text: [page.heading, page.intro, page.summary, ...page.sections.flatMap((section) => [section.title, ...section.paragraphs])].join(' '),
@@ -2250,34 +2260,89 @@ const globalSearchEntries: GlobalSearchEntry[] = webMcpKnowledgeEntries.map((ent
   description: cleanWebMcpText(entry.text).slice(0, 220),
 }));
 
-function searchGlobalKnowledge(entries: GlobalSearchEntry[], query: string, scope: GlobalSearchScope): GlobalSearchEntry[] {
-  const normalizedQuery = query.trim().toLocaleLowerCase('de');
-  if (!normalizedQuery) return [];
-  const terms = normalizedQuery.split(/[^\p{L}\p{N}]+/u).filter((term) => term.length > 1);
+function SearchHints({ entries }: { entries: GlobalSearchEntry[] }) {
+  return <div className="rider-hints">{entries.slice(0, 3).map(entry =>
+    <a key={entry.href + entry.title} href={entry.href}>{entry.title} ↗</a>)}</div>;
+}
 
-  return entries
-    .map((entry) => {
-      if (scope !== 'all' && entry.kind !== scope) return { entry, score: -1 };
-      const searchable = `${entry.title} ${entry.text}`.toLocaleLowerCase('de');
-      if (!searchable.includes(normalizedQuery) && (terms.length === 0 || !terms.every((term) => searchable.includes(term)))) {
-        return { entry, score: -1 };
-      }
-      const score = (searchable.includes(normalizedQuery) ? 12 : 0)
-        + (entry.title.toLocaleLowerCase('de').includes(normalizedQuery) ? 8 : 0)
-        + terms.reduce((total, term) => total + (entry.title.toLocaleLowerCase('de').includes(term) ? 2 : 0), 0);
-      return { entry, score };
-    })
-    .filter(({ score }) => score >= 0)
-    .sort((left, right) => right.score - left.score || left.entry.title.localeCompare(right.entry.title, 'de'))
-    .map(({ entry }) => entry);
+function MissingResult({ query }: { query: string }) {
+  const [state, setState] = useState('');
+  const topic = searchTerms(query).find(term => ['akku', 'werkstatt', 'versand', 'display', 'controller', 'fehlercode', 'ladegerät', 'bremsbeläge', 'insolvenz', 'handbuch'].includes(term)) ?? 'sonstiges';
+  const report = async () => {
+    setState('saving');
+    try {
+      await apiJson('/api/search-gap', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic }) });
+      setState('ok');
+    } catch { setState('error'); }
+  };
+  return <div className="empty-state card-doodle">
+    <strong>Keine passende Antwort gefunden.</strong>
+    <p><a href="/hilfe/anfragen#frage">Die Community fragen ↗</a> · <a href="/werkstaetten">Werkstatt suchen ↗</a></p>
+    <p role="status">{state === 'ok' ? 'Danke für deinen Hinweis.' : <>
+      Nur das Thema „{topic}“ für die Redaktion zählen lassen? Der Suchtext bleibt im Browser.{' '}
+      <button type="button" className="rider-link" disabled={state === 'saving'} onClick={report}>{state === 'error' ? 'Erneut versuchen' : 'Thema melden'}</button>
+    </>}</p>
+  </div>;
+}
+
+function RiderStart() {
+  const [text, setText] = useState('');
+  const suggestions = useMemo(() => text.trim().length > 1 ? rankKnowledge(globalSearchEntries, text, 'all') : [], [text]);
+  return <>
+    <form className="rider-search" role="search" onSubmit={event => {
+      event.preventDefault();
+      location.assign('/suche#q=' + encodeURIComponent(text.trim()));
+    }}>
+      <label htmlFor="quick-search">Wobei brauchst du Hilfe?</label>
+      <div><input id="quick-search" type="search" value={text} onChange={event => setText(event.target.value)} maxLength={120} placeholder="Fehlercode oder Teil …" />
+        <button type="submit">Suchen</button></div>
+      {!!suggestions.length && <SearchHints entries={suggestions} />}
+    </form>
+    <nav className="rider-shortcuts" aria-label="Schnelle Hilfe">
+      {[
+        ['/hilfe', 'Bike reparieren'], ['/hilfe/akku-bms', 'Akku & Laden'],
+        ['/ersatzteile', 'Ersatzteile'], ['/werkstaetten', 'Werkstatt finden'],
+        ['/#wissen', 'Handbücher'], ['/insolvenz', 'Insolvenz-Hilfe'],
+      ].map(([href, label]) => <a key={href} href={href}>{label}<span aria-hidden="true">↗</span></a>)}
+    </nav>
+  </>;
+}
+
+function HomeUpdates() {
+  const [posts, setPosts] = useState<CommunityActivity[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void apiJson<{ activities: CommunityActivity[] }>('/api/community/activity?sort=latest', { signal: controller.signal })
+      .then(data => setPosts(data.activities.slice(0, 3))).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  return <div className="rider-updates">
+    <div><h2>Aus der Community</h2>
+      {posts.map(post => <a key={post.id} href={'/community#beitrag-' + post.id}>{(post.title === 'Community-Beitrag' ? post.body : post.title).slice(0, 95)} ↗</a>)}
+      <a href="/community">Alle Beiträge lesen ↗</a>
+      <a href="/hilfe/anfragen">Fragen & Lösungen ↗</a>
+      <a href="/karte">Rider in deiner Nähe ↗</a>
+    </div>
+    <div><h2>Rund ums Bike</h2>
+      <a href="/insolvenz#dezember-update">Dezember-Update zu Ersatzteilshop und Service ↗</a>
+      <a href="/ersatzteile?bezug=1">Teile mit Bezugslink ansehen ↗</a>
+      <a href="/hilfe/werkstatt-vorbereiten#akkuversand">Akku zur Reparatur einschicken ↗</a>
+      <a href="/wiki">Bonfire & Wildfire im Wiki ↗</a>
+    </div>
+  </div>;
 }
 
 function SearchPage() {
   const [query, setQuery] = useState('');
+  const updateQuery = (text: string) => {
+    setQuery(text);
+    history.replaceState(history.state, '', location.pathname + (text ? '#q=' + encodeURIComponent(text) : ''));
+  };
   const [scope, setScope] = useState<GlobalSearchScope>('all');
   const [repairEntries, setRepairEntries] = useState<GlobalSearchEntry[]>([]);
 
   useEffect(() => {
+    setQuery(new URLSearchParams(location.hash.slice(1)).get('q')?.slice(0,120) ?? '');
     document.title = 'Suche — Black Tea Motorbikes – Hilfe';
     window.scrollTo(0, 0);
     let active = true;
@@ -2304,7 +2369,7 @@ function SearchPage() {
   }, []);
 
   const entries = useMemo(() => [...globalSearchEntries, ...repairEntries], [repairEntries]);
-  const results = useMemo(() => searchGlobalKnowledge(entries, query, scope), [entries, query, scope]);
+  const results = useMemo(() => rankKnowledge(entries, query, scope), [entries, query, scope]);
   const suggestions = ['Akku wird nicht erkannt', 'Fehlercode 13', 'Display CT-22', 'Bonfire X'];
 
   return (
@@ -2322,17 +2387,18 @@ function SearchPage() {
             <label className="search-box">
               <span aria-hidden="true">⌕</span>
               <span className="sr-only">Wissen durchsuchen</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="z. B. Akku, Fehlercode 13, CT-22 …" autoFocus />
+              <input maxLength={120} value={query} onChange={event => updateQuery(event.target.value)} placeholder="z. B. Akku, Fehlercode 13, CT-22 …" autoFocus />
             </label>
             <label className="global-search-scope">Bereich<select value={scope} onChange={(event) => setScope(event.target.value as GlobalSearchScope)}><option value="all">Alles</option><option value="faq">FAQ</option><option value="wiki">Wiki</option><option value="pdf">PDFs</option><option value="repair">Reparatur</option><option value="owner">Besitzerhilfe</option><option value="part">Ersatzteile</option></select></label>
-            <span className="global-search-count">{query.trim() ? `${results.length} Treffer` : 'FAQ · Wiki · PDFs · Reparatur · Ersatzteile'}</span>
+            <span role="status" className="global-search-count">{query.trim() ? `${results.length} Treffer` : 'FAQ · Wiki · PDFs · Reparatur · Ersatzteile'}</span>
           </div>
-          {!query.trim() && <div className="global-search-suggestions card-doodle"><div className="eyebrow handwritten">schnellstart</div><p>Starte mit einem dieser häufigen Suchbegriffe:</p><div>{suggestions.map((suggestion) => <button className="search-suggestion" type="button" key={suggestion} onClick={() => setQuery(suggestion)}>{suggestion} ↗</button>)}</div></div>}
+          {query.trim().length > 1 && results.length > 3 && <SearchHints entries={results} />}
+          {!query.trim() && <div className="global-search-suggestions card-doodle"><div className="eyebrow handwritten">schnellstart</div><p>Starte mit einem dieser häufigen Suchbegriffe:</p><div>{suggestions.map((suggestion) => <button className="search-suggestion" type="button" key={suggestion} onClick={() => updateQuery(suggestion)}>{suggestion} ↗</button>)}</div></div>}
           {query.trim() && <div className="global-search-results">{results.map((entry) => {
             const external = entry.href.startsWith('http');
             return <article className="global-search-result card-doodle" key={`${entry.kind}-${entry.href}-${entry.title}`}><div className="global-search-result-topline"><span className="kind-chip community">{entry.label}</span><span>{external ? 'Externe Quelle' : 'BTM-Hilfe'}</span></div><h2><a href={entry.href} target={external ? '_blank' : undefined} rel={external ? 'nofollow noreferrer' : undefined}>{entry.title} ↗</a></h2><p>{webMcpExcerpt(entry.text, query)}</p><a className="global-search-result-link" href={entry.href} target={external ? '_blank' : undefined} rel={external ? 'nofollow noreferrer' : undefined}>Ergebnis öffnen ↗</a></article>;
           })}</div>}
-          {query.trim() && results.length === 0 && <div className="empty-state card-doodle">Nichts gefunden. Versuch es mit „Akku“, „Wildfire“, „Fehlercode“ oder „Display“.</div>}
+          {query.trim() && results.length === 0 && <MissingResult key={query} query={query} />}
         </section>
       </main>
       <GuideFooter />
@@ -2936,7 +3002,7 @@ function CookieConsentBanner() {
 }
 
 export function App(props: { initialPath?: string } = {}) {
-  return <AuthProvider><WebMcpTools /><AppContent {...props} /><CookieConsentBanner /></AuthProvider>;
+  return <AuthProvider><BikeProvider><WebMcpTools /><AppContent {...props} /><CookieConsentBanner /></BikeProvider></AuthProvider>;
 }
 
 function NotFoundPage({ path }: { path: string }) {
@@ -3083,7 +3149,11 @@ function LoginPage() {
     setError('');
     try {
       await login(email, password);
-      window.location.href = '/konto';
+      const next = new URLSearchParams(location.search).get('weiter');
+      if (next === 'frage') location.assign('/hilfe/anfragen#frage');
+      else if (next === 'community' || (next && Object.keys(postTopics).includes(next))) {
+        location.assign(next === 'community' ? '/community' : '/community?thema=' + next);
+      } else location.assign('/konto');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Der Login konnte nicht durchgeführt werden.');
     } finally {
@@ -3513,6 +3583,8 @@ function StaffChatPanel({ csrfToken, context }: { csrfToken: string; context: 'a
 }
 
 function HomePage() {
+  const { bike } = useBike();
+  const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState<Filter>('Alle');
   const [query, setQuery] = useState('');
 
@@ -3523,12 +3595,15 @@ function HomePage() {
   const filteredResources = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
+    const seen = new Set<string>();
     return resources.filter((resource) => {
       const matchesFilter = filter === 'Alle' || resource.kind === filter;
       const searchable = `${resource.title} ${resource.description} ${resource.tags.join(' ')}`.toLowerCase();
-      return matchesFilter && (!normalizedQuery || searchable.includes(normalizedQuery));
-    });
-  }, [filter, query]);
+      if (!matchesFilter || (normalizedQuery && !searchable.includes(normalizedQuery)) || seen.has(resource.href)) return false;
+      seen.add(resource.href);
+      return true;
+    }).sort((a,b) => relevance(bike.model, b.title) - relevance(bike.model, a.title));
+  }, [filter, query, bike.model]);
 
   const featuredSourcingCards = useMemo(() => {
     return sourcingCards
@@ -3538,36 +3613,15 @@ function HomePage() {
 
   return (
     <div className="site-shell">
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Black Tea Motorbikes – Hilfe Startseite">
-          <span className="wordmark-mark" aria-hidden="true">BTM</span>
-          <span>black tea motorbikes – <strong>hilfe</strong></span>
-        </a>
-        <nav className="main-nav" aria-label="Hauptnavigation">
-          <a href="/insolvenz">Insolvenz-Hilfe</a>
-          <MapMenu />
-          <a href="/community">Community</a>
-          <RepairMenu />
-          <a href="/ersatzteile">Ersatzteile</a>
-          <BikeMenu />
-          <a href="#wissen">PDFs</a>
-          <a href="/faq">FAQ</a>
-          <a href="/suche">Suche</a>
-        </nav>
-        <AccountMenu />
-      </header>
-      <BugReportWidget />
+      <GuideHeader />
 
       <main id="top">
         <section className="hero section-pad">
           <div className="hero-copy">
-            <div className="eyebrow handwritten">von ridern · für rider</div>
-            <h1>Black Tea Hilfe.<br /><span className="scribble-underline">Damit dein Bike weiterfährt.</span></h1>
-            <p className="hero-lede">Deine Bonfire oder Wildfire braucht Hilfe? Hier findest du Handbücher, Ersatzteilspuren und Reparaturwissen – und Orientierung zur Insolvenz von Black Tea Motorbikes. Gemeinsam halten wir Wissen verfügbar und helfen einander beim Weiterfahren.</p>
-            <div className="hero-actions">
-              <a className="button button-ink" href="/community">Community entdecken <span aria-hidden="true">↗</span></a>
-              <a className="button button-ghost" href="/hilfe">Reparaturhilfe finden <span aria-hidden="true">↗</span></a>
-            </div>
+            <div className="rider-intro"><div className="eyebrow handwritten">von ridern · für rider</div><BikeButton /></div>
+            <h1>Black Tea <span className="scribble-underline">Hilfe.</span></h1>
+            <p className="hero-lede">Für deine Bonfire oder Wildfire. Finde Anleitungen, Teile und Menschen, die dir weiterhelfen.</p>
+            <RiderStart />
             <p className="micro-note handwritten">↳ unabhängige Community · kein offizieller Herstellerservice</p>
           </div>
 
@@ -3583,32 +3637,8 @@ function HomePage() {
           </div>
         </section>
 
-        <section id="entdecken" className="home-discover section-pad" aria-labelledby="home-discover-heading">
-          <div className="section-heading compact">
-            <div>
-              <div className="eyebrow handwritten">mehr als eine sammelmappe</div>
-              <h2 id="home-discover-heading">Dein Bike. Deine Leute.<br />Dein nächster Schritt.</h2>
-            </div>
-            <span className="section-arrow handwritten">mitlesen, mitreden,<br />weiterhelfen →</span>
-          </div>
-          <div className="home-feature-grid">
-            {[
-              { href: '/community', label: 'Austausch', title: 'Was beschäftigt die Rider?', text: 'Geschichten, Umbauten und Fragen aus der Community. Like Beiträge, diskutiere mit und erwähne andere Rider mit @Name.', action: 'Zum Community-Feed' },
-              { href: '/karte', label: 'Deutschland · Österreich · Schweiz', title: 'Du bist nicht allein.', text: 'Entdecke die Community auf der DACH-Karte und filtere nach Land, Modell und PLZ-Bereich. Freiwillige Angaben zeigen grobe Regionen, keine genauen Standorte.', action: 'Rider auf der Karte entdecken' },
-              { href: '/hilfe/anfragen', label: 'Fragen & Lösungen', title: 'Zusammen weiterkommen.', text: 'Beschreibe dein Problem mit bis zu drei Bildern, tausche Lösungsansätze aus und markiere die Antwort, die dir geholfen hat. Neue Antworten kannst du abonnieren.', action: 'Zu den Reparaturanfragen' },
-              { href: '/wiki', label: 'Bonfire & Wildfire', title: 'Wissen, das weiterhilft.', text: 'Lerne dein Modell kennen: Im Wiki findest du Technik, Bedienung und Reparaturwissen. Mit eigenen Ergänzungen hilfst du auch den nächsten Ridern.', action: 'Im Wiki stöbern' },
-              { href: '/ersatzteile', label: 'Teile & Bezugslinks', title: 'Das passende Teil finden.', text: 'Durchsuche den Ersatzteilkatalog mit Modellhinweisen und bereits gefundenen Bezugslinks. Teile deine Erfahrungen mit Passform und Einbau.', action: 'Ersatzteile entdecken' },
-              { href: '/werkstaetten', label: 'Werkstätten', title: 'Hilfe vor Ort finden.', text: 'Entdecke Werkstätten, die die Community für Bonfire und Wildfire empfiehlt, und schlage selbst einen Betrieb aus deiner Region vor.', action: 'Werkstätten entdecken' },
-            ].map((feature) => (
-              <a className="home-feature-card card-doodle" href={feature.href} key={feature.href}>
-                <span className="eyebrow handwritten">{feature.label}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-                <span className="home-feature-action">{feature.action} <span aria-hidden="true">↗</span></span>
-              </a>
-            ))}
-          </div>
-          <p className="home-discover-note">Mit deinem Konto kannst du mitreden, dein Fahrerprofil gestalten und Benachrichtigungen zu Antworten, Erwähnungen und Reaktionen erhalten. Zum Lesen und Stöbern brauchst du kein Konto.</p>
+        <section id="entdecken" className="home-discover section-pad" aria-label="Aktuelles">
+          <HomeUpdates />
         </section>
 
         <section className="section-pad"><OwnerHelpLinks /></section>
@@ -3619,6 +3649,7 @@ function HomePage() {
               <span className="status-label">Stand der Dinge</span>
               <span className="status-date">Portalsuche: 02.12.2026</span>
             </div>
+            <details className="rider-collapse"><summary>Verfahren eröffnet · Fristen und Kontaktdaten anzeigen</summary>
             <div className="status-grid">
               <div>
                 <h2>Insolvenzverfahren eröffnet.</h2>
@@ -3631,6 +3662,7 @@ function HomePage() {
                 <div><dt>Adresse</dt><dd>Herzogstraße 9 · 80803 München</dd></div>
               </dl>
             </div>
+            </details>
             <div className="status-footer">
               <span>⚠ Verfügbarkeit, Garantie und Forderungen bitte nicht aus dieser Seite ableiten.</span>
               <a href="/insolvenz">Nächste Schritte für Besitzer und Besteller ↗</a>
@@ -3651,6 +3683,7 @@ function HomePage() {
               <span>Öffentlich dokumentierte Verfahrensschritte, Presseberichte und aktuelle Quellenhinweise.</span>
             </div>
           </div>
+          <details className="rider-collapse"><summary>Alle 11 Stationen mit Quellen anzeigen</summary>
           <div className="timeline">
             <TimelineItem date="14.07.2026" title="Sicherungsmaßnahmen angeordnet" text="Das Amtsgericht München ordnet vorläufige Insolvenzverwaltung an. Aktenzeichen: 1513 IN 2588/26." sourceHref={sourceLinks[0].href} sourceLabel="Verfahrensquelle" />
             <TimelineItem date="16.07.2026" title="Erste öffentliche Berichte" text="Die ersten Berichte ordnen die Situation ein. Welche Folgen das für Bestellungen, Reparaturen und Ersatzteile hat, war zu diesem Zeitpunkt noch offen." sourceHref="https://scooterhelden.de/2026/07/16/black-tea-motorbikes-insolvent-was-passiert-jetzt-mit-bonfire-und-wildfire/" sourceLabel="Scooterhelden, 16.07.2026" />
@@ -3663,7 +3696,7 @@ function HomePage() {
             <TimelineItem date="04.11.2026" title="Fachbericht ordnet Insolvenzverkauf ein" text="SteckerBiker berichtet über 40 Positionen im Insolvenz-Sofortverkauf, darunter Elektromopeds sowie Bonfire- und Wildfire-Modelle. Der Beitrag ordnet die künftige Ersatzteil- und Serviceversorgung als unsicher ein. Diese Einschätzung ist Presseberichterstattung, keine amtliche Verfahrensmitteilung und kein Nachweis, dass bestimmte Teile nicht verfügbar sind. Artikel vom 04.11.2026, abgerufen am 07.11.2026." sourceHref="https://steckerbiker.de/news/hersteller/black-tea-motorbikes-e-motorraeder-aus-insolvenzmasse-in-der-auktion/" sourceLabel="SteckerBiker · Fachbericht · Abruf 07.11.2026" />
             <TimelineItem date="23.11.2026" title="Hersteller-Website und Ersatzteilshop wieder erreichbar" text="Beim Abruf am 23.11.2026 waren blackteamotorbikes.com und der dortige Ersatzteilbereich erreichbar; die Shop-Seite zeigte gelistete Produkte mit Preisen. Das bestätigt nur die Erreichbarkeit des Webauftritts und sichtbare Angebote zu diesem Zeitpunkt, nicht Lagerbestand, Bestellabwicklung, Lieferung, Servicebetrieb oder eine Änderung am Insolvenzverfahren." sourceHref="https://www.blackteamotorbikes.com/collections/spare-parts" sourceLabel="Hersteller-Website und Ersatzteilshop · Abruf 23.11.2026" />
             <TimelineItem date="07.12.2026" title="Neuer Shop für Bonfire- und Wildfire-Restbestände" text="Der frühere Geschäftsführer Viktor Sommer berichtet über die Einstellung des Geschäftsbetriebs. Seine VVS Studio UG verkauft Teile über einen separaten Shop und übernimmt keine früheren Verpflichtungen der Black Tea Motorbikes GmbH." sourceHref="/insolvenz#dezember-update" sourceLabel="Dezember-Update mit Shop-, Service- und Quellenhinweisen" />
-          </div>
+          </div></details>
         </section>
 
         <section id="wissen" className="library-section section-pad">
@@ -3691,8 +3724,9 @@ function HomePage() {
           </div>
 
           <div className="resource-grid">
-            {filteredResources.map((resource, index) => <ResourceCard key={`${resource.kind}-${resource.title}`} resource={resource} index={index} />)}
+            {(expanded || query || filter !== 'Alle' ? filteredResources : filteredResources.slice(0, 3)).map((resource, index) => <ResourceCard key={`${resource.kind}-${resource.title}`} resource={resource} index={index} />)}
           </div>
+          {!query && filter === 'Alle' && filteredResources.length > 3 && <button type="button" className="button button-ghost more-docs" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Weniger anzeigen' : 'Alle ' + filteredResources.length + ' Einträge anzeigen'}</button>}
           {filteredResources.length === 0 && <div className="empty-state card-doodle">Nichts gefunden. Versuch es mit „Bonfire“, „Wildfire“ oder „Akku“.</div>}
           <p className="content-note handwritten">Noch nicht das Richtige dabei? <a href="/suche">Durchsuche auch Wiki, FAQ und Reparaturfälle →</a></p>
         </section>
@@ -4098,6 +4132,10 @@ function WorkshopsPage() {
             )) : <div className="empty-state card-doodle"><h2>{query.trim() ? 'Keine passende Werkstatt.' : 'Noch keine Werkstätten eingetragen.'}</h2><p>{query.trim() ? 'Versuch es mit einem anderen Ort, Namen oder einer PLZ.' : 'Kennst du einen Betrieb, der BTM-Bikes reparieren kann? Trag ihn unten für die Community ein.'}</p></div>}
           </div>
 
+          <div className="rider-hints">
+            <a href="/community?thema=region">Wer kann mir in der Nähe helfen? ↗</a>
+            <a href="/hilfe/werkstatt-vorbereiten#steckbrief">Zurück zum Reparatur-Steckbrief ↗</a>
+          </div>
           <section className="workshops-submit card-doodle" aria-labelledby="workshops-submit-title">
             <div className="eyebrow handwritten">dein tipp für die community</div>
             <h2 id="workshops-submit-title">Werkstatt vorschlagen</h2>
@@ -4258,7 +4296,9 @@ function LegalPage({ kind }: { kind: 'impressum' | 'datenschutz' }) {
             <h2>{isPrivacy ? 'Datenschutz' : 'Impressum'}</h2>
             {isPrivacy ? (
               <>
-                <p className="legal-meta">Stand: 28.09.2026</p>
+                <p className="legal-meta">Stand: 13.12.2026</p>
+                <h3>Mein Bike, Entwürfe und Suche</h3>
+                <p>Die freiwillige Bike-Auswahl bleibt bis zum Löschen unter „Mein Bike“ im lokalen Browserspeicher. Entwürfe des Steckbriefs speichern wir im Sitzungsspeicher des Tabs. Du kannst sie dort verwerfen. Modell und Baujahr können Formulare vorbelegen. Prüfe sie vor dem Absenden. Die Katalogfilter stehen in der URL. Wenn du bei einer erfolglosen Suche ein Thema meldest, zählen wir nur die vorgegebene Themenkategorie. Für den Missbrauchsschutz gelten Zugriffslimits.</p>
                 <h3>Verantwortlicher</h3>
                 <p>Alexander Komissarov<br />Teplitzer Str. 104<br />01219 Dresden<br />Deutschland<br /><a href="mailto:hallo@shortaktien.de">hallo@shortaktien.de</a></p>
                 <h3>Besuch der Website</h3>
@@ -4314,6 +4354,10 @@ function ResourceCard({ resource, index }: { resource: Resource; index: number }
 }
 
 function GuideHeader() {
+  const menu = useRef<HTMLDialogElement>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const closeMenu = () => menu.current?.close();
   return (
     <>
       <header className="site-header">
@@ -4332,9 +4376,31 @@ function GuideHeader() {
           <a href="/faq">FAQ</a>
           <a href="/suche">Suche</a>
         </nav>
-        <AccountMenu />
+        <div className="rider-account"><BikeButton /><AccountMenu /></div>
+        <div className="rider-mobile">
+          <a href="/suche">Suche</a>
+          <button type="button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>Menü ☰</button>
+        </div>
       </header>
-      <BugReportWidget />
+      <dialog className="rider-dialog rider-menu" ref={menu} aria-label="Menü">
+        <div><BikeButton /><button className="rider-link" type="button" onClick={closeMenu}>Schließen ×</button></div>
+        <nav aria-label="Mobile Navigation" onClick={closeMenu}>
+          <a href="/">Startseite</a>
+          <a href="/hilfe">Reparaturhilfe</a><a href="/hilfe/anfragen">Fragen & Lösungen</a>
+          <a href="/ersatzteile">Ersatzteile</a><a href="/werkstaetten">Werkstätten</a>
+          <a href="/community">Community</a><a href="/karte">Karte</a>
+          <a href="/wiki">Bike-Wiki</a><a href="/#wissen">Handbücher & PDFs</a>
+          <a href="/insolvenz">Insolvenz-Hilfe</a><a href="/faq">FAQ</a>
+          {user ? <>
+            <a href="/konto">Mein Bereich ({user.notifications.filter(n => !n.readAt).length} neu)</a>
+            <a href={'/profil/' + user.id}>Mein Profil</a>
+            {user.isAdminProfile && <a href="/admin">Admin-Bereich</a>}
+            <button type="button" onClick={() => void logout()}>Ausloggen</button>
+          </> : <a href="/login">Einloggen</a>}
+        </nav>
+        <button className="rider-link" type="button" onClick={() => { closeMenu(); setReportOpen(true); }}>Fehler melden</button>
+      </dialog>
+      <BugReportWidget open={reportOpen} setOpen={setReportOpen} />
     </>
   );
 }
@@ -4426,9 +4492,8 @@ function BikeMenu() {
   );
 }
 
-function BugReportWidget() {
+function BugReportWidget({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
   const [pageUrl, setPageUrl] = useState('');
   const [reportError, setReportError] = useState('');
   const [reportNotice, setReportNotice] = useState('');
@@ -4818,7 +4883,23 @@ function WikiContributions({ guideSlug, editingHeading, onCloseEditor }: { guide
   );
 }
 
-function WikiContributionForm({ guideSlug, heading, onSubmitted }: { guideSlug: string; heading?: string; onSubmitted: () => Promise<void> | void }) {
+function SolutionSuggestion({ request, answer }: { request: PublicComment; answer: PublicComment }) {
+  const [model, setModel] = useState(request.section?.startsWith('Bonfire') ? 'bonfire' : request.section === 'Wildfire' ? 'wildfire' : '');
+  const { user } = useAuth();
+  const [sent, setSent] = useState(false);
+  return <details className="rider-collapse">
+    <summary>Gelöste Reparatur fürs Wiki vorschlagen</summary>
+    {sent ? <p role="status">{user ? 'Vorschlag eingereicht. Vor der Veröffentlichung prüft die Redaktion den Inhalt.' : 'Bitte bestätige zuerst den Link in deiner E-Mail. Danach prüft die Redaktion deinen Vorschlag.'}</p> : <>
+      <p>Überarbeite die Lösung für das Wiki. Entferne persönliche Daten und ergänze überprüfbare Quellen.</p>
+      <label>Wiki auswählen<select value={model} onChange={event => setModel(event.target.value)}>
+        <option value="">Modell wählen</option><option value="bonfire">Bonfire</option><option value="wildfire">Wildfire</option>
+      </select></label>
+      {model && <WikiContributionForm guideSlug={'wiki-' + model} heading={request.topic ?? 'Reparatur'} solution={{ body: answer.body, source: siteOrigin + repairRequestDetailPath(request.id) }} onSubmitted={() => setSent(true)} />}
+    </>}
+  </details>;
+}
+
+function WikiContributionForm({ guideSlug, heading, solution, onSubmitted }: { guideSlug: string; heading?: string; solution?: { body: string; source: string }; onSubmitted: () => Promise<void> | void }) {
   const { user } = useAuth();
   const [contributionError, setContributionError] = useState('');
   const [contributionNotice, setContributionNotice] = useState('');
@@ -4866,13 +4947,13 @@ function WikiContributionForm({ guideSlug, heading, onSubmitted }: { guideSlug: 
   return (
     <form className="comment-form wiki-contribution-form" onSubmit={handleSubmit}>
       <input type="hidden" name="section" value={heading ?? ''} />
-      <label>Thema oder kurze Überschrift<input name="topic" defaultValue={heading} required minLength={2} maxLength={120} placeholder="z. B. Reifengröße der Bonfire X" /></label>
+      <label>Thema oder kurze Überschrift<input name="topic" defaultValue={heading?.slice(0,120)} required minLength={2} maxLength={120} placeholder="z. B. Reifengröße der Bonfire X" /></label>
       {user ? <><input type="hidden" name="name" value={user.name} /><input type="hidden" name="email" value={user.email} /></> : <div className="comment-form-grid">
         <label>Name<input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
         <label>E-Mail<input name="email" type="email" required maxLength={180} autoComplete="email" /><small>Bestätigungslink per Mail; danach beginnt die redaktionelle Prüfung.</small></label>
       </div>}
-      <label>Dein Vorschlag<MentionTextarea name="body" required minLength={10} maxLength={4000} rows={5} placeholder="Was sollte ergänzt, geändert oder belegt werden?" /></label>
-      <label>Quelle (optional)<input name="source" maxLength={500} placeholder="z. B. Bonfire-Handbuch, S. 12 oder https://…" /><small>Eine Seitenzahl, PDF oder Webadresse hilft bei der Prüfung.</small></label>
+      <label>Dein Vorschlag<MentionTextarea defaultValue={solution?.body.slice(0,4000)} name="body" required minLength={10} maxLength={4000} rows={5} placeholder="Was sollte ergänzt, geändert oder belegt werden?" /></label>
+      <label>Quelle (optional)<input defaultValue={solution?.source} name="source" maxLength={500} placeholder="z. B. Bonfire-Handbuch, S. 12 oder https://…" /><small>Eine Seitenzahl, PDF oder Webadresse hilft bei der Prüfung.</small></label>
       <label>Bild (optional, max. 1 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} /><small>JPG, PNG, WEBP oder GIF</small></label>
       <label className="comment-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
       {contributionError && <p className="form-message form-message-error" role="alert">{contributionError}</p>}
@@ -4892,6 +4973,7 @@ function RepairTabs({ active }: { active: 'guides' | 'requests' }) {
 }
 
 function RepairGuideIndexPage() {
+  const { bike } = useBike();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -4901,9 +4983,10 @@ function RepairGuideIndexPage() {
 
   const filteredGuides = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('de');
-    if (!normalizedQuery) return repairGuides;
+    const ordered = [...repairGuides].sort((a,b) => relevance(bike.model, b.model) - relevance(bike.model, a.model));
+    if (!normalizedQuery) return ordered;
 
-    return repairGuides.filter((guide) => {
+    return ordered.filter((guide) => {
       const searchable = [
         guide.title,
         guide.model,
@@ -4915,7 +4998,7 @@ function RepairGuideIndexPage() {
       ].join(' ').toLocaleLowerCase('de');
       return searchable.includes(normalizedQuery);
     });
-  }, [query]);
+  }, [query, bike.model]);
 
   return (
     <div className="site-shell">
@@ -4940,7 +5023,7 @@ function RepairGuideIndexPage() {
           <div className="repair-index-grid">
             {filteredGuides.map((guide, index) => (
               <article className={`repair-index-card card-doodle ${index % 2 === 1 ? 'repair-index-card-tilt-right' : 'repair-index-card-tilt-left'}`} key={guide.id}>
-                <div className="repair-guide-topline"><span className="kind-chip community">Anleitung</span><span>{guide.model}</span></div>
+                <div className="repair-guide-topline"><span className="kind-chip community">{relevance(bike.model, guide.model) ? 'Zu deinem Modell' : 'Anleitung'}</span><span>{guide.model}</span></div>
                 <h2><a href={guide.path}>{guide.title}</a></h2>
                 <p>{guide.intro}</p>
               </article>
@@ -4959,7 +5042,10 @@ function RepairRequestPage() {
 
   useEffect(() => {
     document.title = 'Reparatur anfragen — Black Tea Motorbikes – Hilfe';
-    window.scrollTo(0, 0);
+    if (location.hash === '#frage') {
+      const panel = document.querySelector<HTMLDetailsElement>('#frage');
+      if (panel) { panel.open = true; panel.scrollIntoView(); }
+    } else window.scrollTo(0, 0);
   }, []);
 
   return (
@@ -4974,7 +5060,7 @@ function RepairRequestPage() {
           <RepairTabs active="requests" />
         </section>
         <section className="repair-request-submit-section section-pad">
-          <details className="repair-request-submit card-doodle">
+          <details id="frage" className="repair-request-submit card-doodle">
             <summary className="repair-request-summary">
               <div>
                 <div className="eyebrow handwritten">neue frage</div>
@@ -5000,6 +5086,7 @@ function RepairRequestPage() {
 }
 
 function RepairRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
+  const { bike } = useBike();
   const { user, csrfToken, loading: authLoading } = useAuth();
   const [requestError, setRequestError] = useState('');
   const [requestNotice, setRequestNotice] = useState('');
@@ -5052,7 +5139,7 @@ function RepairRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
   };
 
   if (authLoading) return <p role="status">Anmeldung wird geprüft …</p>;
-  if (!user) return <div className="community-login-hint"><p>Neue Reparaturanfragen können nur eingeloggte Mitglieder stellen. Alle veröffentlichten Fragen und Lösungen kannst du auch ohne Konto lesen.</p><div className="account-moderation-actions"><a className="button button-ink" href="/login">Einloggen</a><a className="button button-ghost" href="/registrieren">Konto erstellen</a></div></div>;
+  if (!user) return <div className="community-login-hint"><p>Neue Reparaturanfragen können nur eingeloggte Mitglieder stellen. Alle veröffentlichten Fragen und Lösungen kannst du auch ohne Konto lesen.</p><div className="account-moderation-actions"><a className="button button-ink" href="/login?weiter=frage">Einloggen</a><a className="button button-ghost" href="/registrieren">Konto erstellen</a></div></div>;
 
   return (
     <form className="comment-form repair-request-form" onSubmit={handleSubmit}>
@@ -5060,10 +5147,10 @@ function RepairRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
       <label>Thema oder Fehlerbild<input name="topic" required minLength={2} maxLength={120} placeholder="z. B. Wildfire startet nach dem Laden nicht" /></label>
       <div className="comment-form-grid">
         <label>Modell / Bereich
-          <select name="section" defaultValue="">
+          <select name="section" defaultValue={bike.model}>
             <option value="">Bitte auswählen</option>
             <option>Bonfire</option>
-            <option>Bonfire X</option>
+            <option>Bonfire S</option><option>Bonfire E</option><option>Bonfire X</option>
             <option>Wildfire</option>
             <option>Akku / BMS</option>
             <option>Laden / 12-V-Elektrik</option>
@@ -5073,7 +5160,7 @@ function RepairRequestForm({ onSubmitted }: { onSubmitted: () => void }) {
           </select>
         </label>
       </div>
-      <label>Beschreibung<MentionTextarea name="body" required minLength={10} maxLength={4000} rows={7} placeholder="Modell, Baujahr, genaue Symptome, wann der Fehler auftritt und was bereits geprüft wurde …" /></label>
+      <label>Beschreibung<MentionTextarea defaultValue={bike.year ? 'Baujahr ' + bike.year + '\n' : ''} name="body" required minLength={10} maxLength={4000} rows={7} placeholder="Modell, Baujahr, genaue Symptome, wann der Fehler auftritt und was bereits geprüft wurde …" /></label>
       <label>Quelle oder weitere Infos (optional)<input name="source" maxLength={500} placeholder="z. B. Handbuch Seite 12 oder https://…" /></label>
       <label>Bilder (optional, bis zu 3)<input name="image[]" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={handleImageChange} /><small>JPG, PNG, WEBP oder GIF · maximal 3 Bilder · je höchstens 1 MB</small></label>
       <label className="comment-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -5169,6 +5256,7 @@ function RepairRequestDetailPage({ requestId }: { requestId: string }) {
       return scoreDifference || right.createdAt.localeCompare(left.createdAt);
     }), [comments, request?.solutionAnswerId, requestId]);
 
+  const solution = answers.find(answer => answer.id === request?.solutionAnswerId);
   const handleAnswerVoted = (answerId: string, vote: { upVotes: number; downVotes: number; score: number; viewerVote: 'up' | 'down' | null }) => {
     setSummary((current) => current ? {
       ...current,
@@ -5253,6 +5341,7 @@ function RepairRequestDetailPage({ requestId }: { requestId: string }) {
                 <div className="eyebrow handwritten">dein lösungsansatz</div>
                 <h2>Antwort oder Lösung teilen</h2>
                 <p>Beschreibe, was du geprüft, gemessen oder erfolgreich repariert hast. Auch Antworten werden vor der Veröffentlichung moderiert.</p>
+                {solution && <SolutionSuggestion key={solution.id} request={request} answer={solution} />}
                 <RepairAnswerForm parentId={request.id} onSubmitted={loadRequest} />
               </aside>
             </div>
@@ -5599,6 +5688,8 @@ function RepairComments({ guideSlug, collapsible = false }: { guideSlug: string;
   const [commentNotice, setCommentNotice] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const { bike } = useBike();
+  const [fit, setFit] = useState('');
   const Container = collapsible ? 'details' : 'div';
   const Heading = collapsible ? 'summary' : 'div';
 
@@ -5636,6 +5727,11 @@ function RepairComments({ guideSlug, collapsible = false }: { guideSlug: string;
     const form = event.currentTarget;
     const formData = new FormData(form);
     formData.set('guide', guideSlug);
+    if (fit) {
+      formData.set('body', [fit, formData.get('bike'), formData.get('year')].join(' · ') + '\n' + formData.get('body'));
+      formData.delete('bike');
+      formData.delete('year');
+    }
     formData.delete('image');
     if (selectedFile) formData.append('image', selectedFile);
 
@@ -5643,6 +5739,7 @@ function RepairComments({ guideSlug, collapsible = false }: { guideSlug: string;
       await apiJson<{ message: string }>('/api/comments', { method: 'POST', body: formData });
       form.reset();
       setSelectedFile(null);
+      setFit('');
       setCommentNotice(user ? 'Danke! Dein Kommentar ist bei uns zur redaktionellen Prüfung vorgemerkt.' : 'Fast geschafft! Bestätige jetzt deine E-Mail-Adresse. Erst danach landet dein Kommentar bei uns zur redaktionellen Prüfung.');
       await loadFeedback();
     } catch (error) {
@@ -5658,7 +5755,7 @@ function RepairComments({ guideSlug, collapsible = false }: { guideSlug: string;
       <Heading className={`repair-comments-heading${collapsible ? ' repair-comments-summary' : ''}`}>
         <div>
           <div className="eyebrow handwritten">erfahrung teilen</div>
-          <h3>Hinweis oder Ergänzung?</h3>
+          <h3>{collapsible ? 'Passform melden oder Erfahrung teilen' : 'Hinweis oder Ergänzung?'}</h3>
         </div>
         <span className="repair-comments-heading-actions">
           <span className="comment-count">{summary?.comments.length ?? 0} freigegeben</span>
@@ -5671,7 +5768,18 @@ function RepairComments({ guideSlug, collapsible = false }: { guideSlug: string;
           <label>Name<input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
           <label>E-Mail<input name="email" type="email" required maxLength={180} autoComplete="email" /><small>Bestätigungslink per Mail; danach beginnt die redaktionelle Prüfung.</small></label>
         </div>}
-        <label>Kommentar<MentionTextarea name="body" required minLength={10} maxLength={4000} rows={5} placeholder="Was hast du geprüft oder repariert?" /></label>
+        {collapsible && <>
+          <label>Erfahrung mit dem Teil<select value={fit} onChange={event => setFit(event.target.value)}>
+            <option value="">Allgemeiner Hinweis</option>
+            <option>Passt bei mir</option><option>Passt bei mir nicht</option>
+          </select></label>
+          {fit && <div className="comment-form-grid">
+            <label>Modell<select name="bike" required defaultValue={bike.model}><option value="">Bitte wählen</option>{models.map(m => <option key={m}>{m}</option>)}</select></label>
+            <label>Baujahr<input name="year" type="number" min="2000" max={new Date().getFullYear()+1} defaultValue={bike.year} required /></label>
+            <small>Nenne Ausführung und Teilenummer im Kommentar. Ein Erfahrungsbericht ist keine allgemeine Freigabe.</small>
+          </div>}
+        </>}
+        <label>Kommentar<MentionTextarea name="body" required minLength={10} maxLength={fit ? 3900 : 4000} rows={5} placeholder="Was hast du geprüft oder repariert?" /></label>
         <label>Bild (optional, max. 1 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} /><small>JPG, PNG, WEBP oder GIF</small></label>
         <label className="comment-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         {commentError && <p className="form-message form-message-error" role="alert">{commentError}</p>}
@@ -5702,6 +5810,7 @@ function AdminPage() {
   const [canManageMembers, setCanManageMembers] = useState(false);
   const [loginEmail, setLoginEmail] = useState('hallo@shortaktien.de');
   const [password, setPassword] = useState('');
+  const [gaps, setGaps] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<AdminComment[]>([]);
   const [members, setMembers] = useState<AdminMember[]>([]);
   const [workshops, setWorkshops] = useState<AdminWorkshop[]>([]);
@@ -5723,7 +5832,8 @@ function AdminPage() {
 
   const loadComments = async () => {
     try {
-      const payload = await apiJson<{ comments: AdminComment[] }>('/api/admin/comments');
+      const payload = await apiJson<{ comments: AdminComment[]; searchGaps?: Record<string, number> }>('/api/admin/comments');
+      setGaps(payload.searchGaps ?? {});
       setComments(payload.comments);
     } catch (loadError) {
       if (loadError instanceof Error && loadError.message === 'Nicht autorisiert.') {
@@ -5842,7 +5952,7 @@ function AdminPage() {
   };
 
   const handleRepairDraftDownload = (request: AdminComment) => {
-    const answers = comments.filter((comment) => comment.kind === 'repair_answer' && comment.parentId === request.id);
+    const answers = comments.filter((comment) => comment.kind === 'repair_answer' && comment.parentId === request.id && comment.status === 'approved');
     const answerSection = answers.length
       ? answers.flatMap((answer) => [`### Antwort von ${answer.name}`, '', answer.body, ...(answer.source ? ['', `Quelle: ${answer.source}`] : []), ''])
       : ['Noch keine freigegebene Antwort.', ''];
@@ -5946,6 +6056,9 @@ function AdminPage() {
               <button className={adminSection === 'chat' ? 'active' : ''} type="button" role="tab" aria-selected={adminSection === 'chat'} onClick={() => setAdminSection('chat')}>Team-Chat</button>
             </div>
             {adminSection === 'chat' ? <StaffChatPanel csrfToken={csrfToken} context="admin" /> : adminSection === 'notifications' ? <AdminNotificationPanel csrfToken={csrfToken} canManageRegistration={adminRole === 'admin'} onNotice={setNotice} onError={setError} /> : adminSection === 'workshops' ? <AdminWorkshopsPanel workshops={workshops} csrfToken={csrfToken} onWorkshopsChange={(updater) => setWorkshops(updater)} onNotice={setNotice} onError={setError} /> : adminSection === 'members' && canManageMembers ? <AdminMembersPanel members={members} csrfToken={csrfToken} canConfirmMembers={adminRole === 'admin'} onMembersChange={(updater) => setMembers(updater)} onNotice={setNotice} onError={setError} /> : adminSection === 'newsletter' && canManageMembers ? <AdminNewsletterPanel members={members} csrfToken={csrfToken} onNotice={setNotice} onError={setError} /> : <>
+            {adminRole === 'admin' && <details className="rider-collapse"><summary>Gemeldete Themen ohne Suchtreffer</summary>
+              {Object.keys(gaps).length ? <ul>{Object.entries(gaps).sort((a,b) => b[1] - a[1]).map(([topic,count]) => <li key={topic}>{topic} · {count}</li>)}</ul> : <p>Bisher keine Meldungen.</p>}
+            </details>}
             <CommunityReportsPanel csrfToken={csrfToken} context={adminRole === 'moderator' ? 'moderator' : 'admin'} />
             <div className="admin-filter-tabs" role="tablist" aria-label="Beiträge filtern">
               <button className={adminFilter === 'all' ? 'active' : ''} type="button" role="tab" aria-selected={adminFilter === 'all'} onClick={() => setAdminFilter('all')}>Alle <strong>{openComments.length}</strong></button>
@@ -6446,7 +6559,16 @@ const communityFeedSortLabels: Record<CommunityFeedSort, string> = {
   discussed: 'Am meisten diskutiert',
 };
 
+const postTopics = { suche: 'Ich suche', biete: 'Ich biete', region: 'Hilfe vor Ort' };
+type PostTopic = keyof typeof postTopics;
 function CommunitySocialSection() {
+  const { bike } = useBike();
+  const [topic, setTopic] = useState('');
+  const [model, setModel] = useState('');
+  useEffect(() => {
+    const initial = new URLSearchParams(location.search).get('thema');
+    if (initial && [...Object.keys(postTopics), 'geloest'].includes(initial)) setTopic(initial);
+  }, []);
   const { user } = useAuth();
   const [activities, setActivities] = useState<CommunityActivity[]>([]);
   const [focusedActivity, setFocusedActivity] = useState<CommunityActivity | null>(null);
@@ -6474,6 +6596,8 @@ function CommunitySocialSection() {
     setError('');
     try {
       const params = new URLSearchParams({ sort: feedSort });
+      if (topic) params.set('thema', topic);
+      if (model) params.set('model', model);
       const postId = reset ? window.location.hash.match(/^#beitrag-([a-f0-9]{32})$/)?.[1] : null;
       if (postId) params.set('post', postId);
       if (!reset && cursorRef.current) params.set('cursor', cursorRef.current);
@@ -6492,7 +6616,7 @@ function CommunitySocialSection() {
         setLoadingMore(false);
       }
     }
-  }, [feedSort, user?.id]);
+  }, [feedSort, user?.id, topic, model]);
 
   useEffect(() => {
     void loadActivity();
@@ -6516,7 +6640,22 @@ function CommunitySocialSection() {
 
   return (
     <section className="community-social-section section-pad">
-      <CommunityExperienceForm onSubmitted={loadActivity} />
+      <div className="rider-filters">
+        <label>Beiträge<select value={topic} onChange={event => {
+          const value = event.target.value;
+          setTopic(value);
+          history.replaceState(history.state, '', value ? '/community?thema=' + value : '/community');
+        }}>
+          <option value="">Alle Themen</option>
+          {Object.entries(postTopics).map(([id,label]) => <option value={id} key={id}>{label}</option>)}
+          <option value="geloest">Gelöste Probleme</option>
+        </select></label>
+        <label>Modell im Fahrerprofil<select value={model} onChange={event => setModel(event.target.value)}>
+          <option value="">Alle Bikes</option>{models.map(item => <option value={item} key={item}>{item === 'Bonfire' ? 'Alle Bonfire' : item}</option>)}
+        </select></label>
+        {bike.model && <button className="rider-link" type="button" onClick={() => setModel(bike.model)}>Wie mein Bike · {bike.model}</button>}
+      </div>
+      <CommunityExperienceForm topic={topic} onSubmitted={loadActivity} />
       <div className="community-social-grid community-feed-only">
         <section className="community-feed-panel card-doodle" aria-labelledby="community-feed-title">
           {focusedActivity && <><div className="community-feed-heading"><h2>Verlinkter Beitrag</h2></div><CommunityActivityCard activity={focusedActivity} /></>}
@@ -6557,7 +6696,7 @@ function CommunityActivityCard({ activity }: { activity: CommunityActivity }) {
           <div className="community-feed-author-line"><a href={`/profil/${activity.actor.id}`}>{formatUserHandle(activity.actor.name)}</a><time dateTime={activity.createdAt}>{new Date(activity.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</time></div>
           <span>{activity.model ?? 'Modell offen'}{activity.country ? ` · ${activity.country}` : ''}</span>
         </header>
-        {activity.type !== 'community' && <span className={`community-feed-kind ${activity.isSolution ? 'is-solution' : ''}`}>{labels[activity.type]}</span>}
+        {activity.type !== 'community' && <span className={`community-feed-kind ${activity.isSolution ? 'is-solution' : ''}`}>{activity.postTopic ? postTopics[activity.postTopic] : labels[activity.type]}</span>}
         {activity.title !== 'Community-Beitrag' && <h3><MentionText text={activity.title} mentions={activity.mentions} href={activity.href === '/community' ? undefined : activity.href} /></h3>}
         <p><MentionText text={activity.body} mentions={activity.mentions} /></p>
         {isRepairDiscussion && <a className="community-repair-link" href={activity.href}>Zur Reparaturanfrage ↗</a>}
@@ -6706,9 +6845,14 @@ function CommunityReportsPanel({ csrfToken, context }: { csrfToken: string; cont
   </section>;
 }
 
-function CommunityExperienceForm({ onSubmitted }: { onSubmitted: () => Promise<void> | void }) {
+function CommunityExperienceForm({ topic, onSubmitted }: { topic: string; onSubmitted: () => Promise<void> | void }) {
+  const [kind, setKind] = useState('');
+  const [region, setRegion] = useState('');
   const { user, csrfToken, loading: authLoading } = useAuth();
   const [body, setBody] = useState('');
+  useEffect(() => {
+    if (!body && !region) setKind(Object.keys(postTopics).includes(topic) ? topic : '');
+  }, [topic]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -6722,11 +6866,14 @@ function CommunityExperienceForm({ onSubmitted }: { onSubmitted: () => Promise<v
     const form = event.currentTarget;
     const formData = new FormData(form);
     formData.set('guide', 'community-erfahrungen');
+    formData.set('section', kind);
+    if (kind === 'region') formData.set('body', 'Region ' + region.trim() + ' · ' + body.trim());
     formData.set('kind', 'comment');
     try {
       const response = await apiJson<{ message: string }>('/api/comments', { method: 'POST', headers: { 'X-CSRF-Token': csrfToken }, body: formData });
       form.reset();
       setBody('');
+      setRegion('');
       setNotice(response.message);
       await onSubmitted();
     } catch (submitError) {
@@ -6749,13 +6896,19 @@ function CommunityExperienceForm({ onSubmitted }: { onSubmitted: () => Promise<v
             <div><p>Schreib der Community, was dich gerade beschäftigt.</p></div>
           </div>
           <form className="comment-form community-experience-form" onSubmit={handleSubmit}>
-            <MentionTextarea name="body" value={body} onChange={(event) => setBody(event.target.value)} minLength={10} maxLength={4000} rows={4} placeholder="Was beschäftigt dich gerade?" required />
-            <div className="community-composer-meta"><span>Mit @ kannst du andere Rider verlinken.</span><span>{body.length}/4000</span></div>
+            <label>Art des Beitrags<select value={kind} onChange={event => setKind(event.target.value)}>
+              <option value="">Erfahrung teilen</option>
+              {Object.entries(postTopics).map(([id,label]) => <option value={id} key={id}>{label}</option>)}
+            </select></label>
+            {kind === 'region' && <label>Grobe Region oder Stadt<input value={region} onChange={event => setRegion(event.target.value)} required pattern=".*\S.*" maxLength={70} placeholder="z. B. Raum Dresden" /></label>}
+            {kind && <small>Öffentlicher Beitrag. Nenne Modell, Baujahr und dein Anliegen. Bitte keine genaue Adresse oder private Kontaktdaten angeben.</small>}
+            <MentionTextarea name="body" value={body} onChange={(event) => setBody(event.target.value)} minLength={10} maxLength={kind === 'region' ? 3900 : 4000} rows={4} placeholder={kind === 'region' ? 'Wer kennt eine Werkstatt oder kann vor Ort helfen?' : kind === 'suche' ? 'Welches Teil suchst du für welches Bike?' : kind === 'biete' ? 'Welches Teil bietest du an? Zustand, Ausführung und Region …' : 'Was beschäftigt dich gerade?'} required />
+            <div className="community-composer-meta"><span>Mit @ kannst du andere Rider verlinken.</span><span>{body.length}/{kind === 'region' ? 3900 : 4000}</span></div>
             {error && <p className="form-message form-message-error" role="alert">{error}</p>}
             {notice && <p className="form-message form-message-success" role="status">{notice}</p>}
             <button className="button button-ink" type="submit" disabled={submitting || !body.trim()}>{submitting ? 'Wird veröffentlicht …' : 'Posten'} <span aria-hidden="true">↗</span></button>
           </form>
-        </> : <p className="community-login-hint"><a href="/login">Einloggen</a>, um selbst zu posten, zu liken, zu kommentieren oder Beiträge zu melden.</p>}
+        </> : <p className="community-login-hint"><a href={'/login?weiter=' + (Object.keys(postTopics).includes(topic) ? topic : 'community')}>Einloggen</a>, um selbst zu posten, zu liken, zu kommentieren oder Beiträge zu melden.</p>}
       </div>
     </details>
   );
@@ -6865,29 +7018,67 @@ function BtmShopNotice({ showOtherOffers = false }: { showOtherOffers?: boolean 
   );
 }
 
+const categories: PartsFilter[] = ['Alle', 'Bremsen', 'Fahrwerk & Räder', 'Elektrik & Laden', 'Antrieb & Controller', 'Karosserie & Halter', 'Bundles', 'Zubehör'];
+
+// Explicit model references in the linked shop notes are search hints, never a fit guarantee.
+const shopModels: Record<string, string> = {
+  'bluetooth-dongle': 'Bonfire ab 2024 / Bonfire X / Wildfire',
+  'keyless-go': 'Bonfire X / Wildfire 2025',
+  kabel: 'Bonfire S / Bonfire E / Bonfire X / Wildfire',
+  bremszylinder: 'Bonfire / Wildfire',
+  bremslichtkabel: 'Bonfire / Wildfire',
+  schaltereinheit: 'Bonfire / Wildfire',
+  ladegerat: 'Bonfire / Wildfire',
+  'usd-gabelset': 'Wildfire',
+  'wildfire-gabelbruckenset': 'Wildfire 2025',
+};
+const partRelevance = (part: HistoricalShopPart, model: string) =>
+  relevance(model, shopModels[part.id] ?? part.model);
+
 function PartsPage() {
+  const { bike } = useBike();
   const [filter, setFilter] = useState<PartsFilter>('Alle');
   const [query, setQuery] = useState('');
+  const [onlyLinks, setOnlyLinks] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     document.title = 'Ersatzteile — Black Tea Motorbikes – Hilfe';
-    window.scrollTo(0, 0);
+    const params = new URLSearchParams(location.search);
+    setFilter(categories.find(item => item === params.get('kategorie')) ?? 'Alle');
+    setQuery(params.get('q') ?? '');
+    setOnlyLinks(params.get('bezug') === '1');
+    setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries({ q: query, kategorie: filter === 'Alle' ? '' : filter, bezug: onlyLinks ? '1' : '' })) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    const { returnPart, ...state } = history.state ?? {};
+    const target = document.getElementById(returnPart || url.hash.slice(1));
+    if (target?.matches('article.part-catalog-card')) {
+      url.hash = '';
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    history.replaceState(state, '', url);
+  }, [ready, filter, query, onlyLinks]);
 
   const filteredParts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return historicalShopParts.filter((part) => {
       const matchesFilter = filter === 'Alle' || part.category === filter;
-      const searchable = `${part.title} ${part.category} ${part.model} ${part.variants?.join(' ') ?? ''}`.toLowerCase();
-      return matchesFilter && (!normalizedQuery || searchable.includes(normalizedQuery));
+      const searchable = `${shopModels[part.id] ?? ''} ${part.title} ${part.category} ${part.model} ${part.variants?.join(' ') ?? ''}`.toLowerCase();
+      return (!onlyLinks || hasPartSource(part)) && matchesFilter && (!normalizedQuery || searchable.includes(normalizedQuery));
     }).sort((a, b) => {
       const aHasLink = hasPartSource(a) ? 0 : 1;
       const bHasLink = hasPartSource(b) ? 0 : 1;
-      return aHasLink - bHasLink || a.title.localeCompare(b.title, 'de', { sensitivity: 'base' });
+      return partRelevance(b, bike.model) - partRelevance(a, bike.model) || aHasLink - bHasLink || a.title.localeCompare(b.title, 'de', { sensitivity: 'base' });
     });
-  }, [filter, query]);
-
-  const categories: PartsFilter[] = ['Alle', 'Bremsen', 'Fahrwerk & Räder', 'Elektrik & Laden', 'Antrieb & Controller', 'Karosserie & Halter', 'Bundles', 'Zubehör'];
+  }, [filter, query, onlyLinks, bike.model]);
 
   return (
     <div className="site-shell">
@@ -6906,7 +7097,7 @@ function PartsPage() {
         </section>
 
         <section className="parts-catalog-section section-pad">
-          <BtmShopNotice showOtherOffers />
+
           <div className="toolbar card-doodle parts-page-toolbar">
             <label className="search-box">
               <span aria-hidden="true">⌕</span>
@@ -6915,14 +7106,26 @@ function PartsPage() {
             </label>
             <div className="filter-tabs parts-filter-tabs" role="group" aria-label="Ersatzteile filtern">
               {categories.map((item) => (
-                <button key={item} className={filter === item ? 'filter-tab active' : 'filter-tab'} onClick={() => setFilter(item)} type="button">
+                <button key={item} className={filter === item ? 'filter-tab active' : 'filter-tab'} aria-pressed={filter === item} onClick={() => setFilter(item)} type="button">
                   {item}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="parts-catalog-grid">
+          <div className="rider-filters">
+            <label><input type="checkbox" checked={onlyLinks} onChange={event => setOnlyLinks(event.target.checked)} /> Nur mit Bezugslink</label>
+            <span role="status">{filteredParts.length} von {historicalShopParts.length}{bike.model && ' · ' + bike.model + ' zuerst'}</span>
+            <button className="rider-link" type="button" onClick={() => { setOnlyLinks(false); setFilter('Alle'); setQuery(''); }}>Filter löschen</button>
+          </div>
+          <BtmShopNotice showOtherOffers />
+          <div className="parts-catalog-grid" onClick={event => {
+            const card = (event.target as Element).closest('a')?.closest('article');
+            if (card) {
+              history.replaceState({ ...history.state, returnPart: card.id }, '');
+              try { sessionStorage.setItem('btm-parts-return', JSON.stringify([card.id, location.search])); } catch { /* Browser back still works. */ }
+            }
+          }}>
             {filteredParts.map((part, index) => <PartCard key={part.id} part={part} index={index} />)}
           </div>
           {filteredParts.length === 0 && <div className="empty-state card-doodle">Kein Ersatzteil gefunden. Versuch es mit „Bremse“, „Akku“ oder „Wildfire“.</div>}
@@ -6951,6 +7154,8 @@ function PartCard({ part, index }: { part: HistoricalShopPart; index: number }) 
       </div>
       <h2><a href={part.path}>{part.title}</a></h2>
       <div className="part-card-model">{part.model}</div>
+      {shopModels[part.id] && <small>Im Händlerangebot genannt · {shopModels[part.id]}</small>}
+      <VerifiedFit part={part} />
       <p>{part.historicalSummary}</p>
       {part.variants && <div className="part-card-variants"><strong>Varianten</strong><span>{part.variants.join(' · ')}</span></div>}
       <div className="part-card-footer">
@@ -6961,14 +7166,31 @@ function PartCard({ part, index }: { part: HistoricalShopPart; index: number }) 
   );
 }
 
-function PartAvailabilityBadge({ part }: { part: HistoricalShopPart }) {
-  if (!hasPartSource(part)) return null;
+function VerifiedFit({ part }: { part: HistoricalShopPart }) {
+  const { bike } = useBike();
+  const fit = part.verifiedFit;
+  if (!bike.model || !bike.year || !fit || !fit.source.startsWith('https://') || fit.model !== bike.model || String(fit.year) !== bike.year) return null;
+  return <a className="rider-verified" href={fit.source} rel="noreferrer">Passform bestätigt · {fit.model} {fit.year} ↗</a>;
+}
 
-  return <span className="part-availability-badge" title="Ein Bezugslink ist hinterlegt. Das bestätigt weder Lieferbarkeit noch Fahrzeugpassform.">↗ Bezugslink</span>;
+function PartAvailabilityBadge({ part }: { part: HistoricalShopPart }) {
+  if (!hasPartSource(part)) return <span className="rider-badge">Nur Archiv</span>;
+  if (!shopOfferFor(part.id)) return <span className="part-availability-badge" data-source="candidate">Alternative prüfen</span>;
+
+  return <span className="part-availability-badge" title="Ein Bezugslink ist hinterlegt. Das bestätigt weder Lieferbarkeit noch Fahrzeugpassform.">↗ Händlerlink</span>;
 }
 
 function PartDetailPage({ part }: { part: HistoricalShopPart }) {
   const shopOffer = shopOfferFor(part.id);
+  const [backLink, setBackLink] = useState('');
+  useEffect(() => {
+    try {
+      const [id, search] = JSON.parse(sessionStorage.getItem('btm-parts-return') || '[]');
+      if (id === part.id && typeof search === 'string' && (!search || search.startsWith('?'))) {
+        setBackLink('/ersatzteile' + search + '#' + part.id);
+      }
+    } catch { /* Catalog remains reachable without storage. */ }
+  }, [part.id]);
   useEffect(() => {
     document.title = `${part.title} — Ersatzteil — Black Tea Motorbikes – Hilfe`;
     window.scrollTo(0, 0);
@@ -6979,14 +7201,15 @@ function PartDetailPage({ part }: { part: HistoricalShopPart }) {
       <GuideHeader />
       <main className="parts-detail-main">
         <section className="parts-detail-hero section-pad">
-          <a className="repair-back" href="/ersatzteile">← Alle Ersatzteile</a>
+          <a className="repair-back" href={backLink || '/ersatzteile'}>{backLink ? '← Zurück zur Auswahl' : '← Alle Ersatzteile'}</a>
           <div className="eyebrow handwritten">ersatzteil · lokal recherchiert</div>
           <h1>{part.title}</h1>
           <p>{part.historicalSummary}</p>
           <div className="parts-detail-meta">
             <span><strong>Modell</strong>{part.model}</span>
             <span><strong>Kategorie</strong>{part.category}</span>
-            <span><strong>Status</strong>{part.safetyClass}</span>
+            <span><strong>Prüfhinweis</strong>{part.safetyClass === 'critical' ? 'Sicherheitskritisch' : part.safetyClass === 'medium' ? 'Erhöhter Prüfbedarf' : part.safetyClass}</span>
+            <span><strong>Passform</strong>Variante prüfen <VerifiedFit part={part} /></span>
           </div>
         </section>
 
@@ -7040,6 +7263,7 @@ function PartDetailPage({ part }: { part: HistoricalShopPart }) {
             <RepairBrief partTitle={part.title} model={part.model} sourcePath={`${siteOrigin}${part.path}`} />
             <KnowledgeProvenance record={getPartKnowledge(part)} />
             <RepairFeedback guideSlug={`ersatzteil-${part.id}`} />
+            <div className="rider-hints"><a href="/community?thema=suche">Ich suche ein Teil ↗</a><a href="/community?thema=biete">Ich biete ein Teil ↗</a></div>
             <RepairComments guideSlug={`ersatzteil-${part.id}`} collapsible />
 
           </article>

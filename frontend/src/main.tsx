@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import * as Sentry from '@sentry/react';
 import './styles.css';
+import './rider.css';
 import { App } from './App';
 
 const root = document.getElementById('root')!;

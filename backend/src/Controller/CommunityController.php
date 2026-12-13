@@ -469,6 +469,29 @@ final class CommunityController
         return new JsonResponse(['groups' => $groups, 'memberCount' => count($activeUsers)]);
     }
 
+    #[Route('/api/search-gap', name: 'api_search_gap', methods: ['POST'])]
+    public function reportSearchGap(Request $request): JsonResponse
+    {
+        if ($request->getContentTypeFormat() !== 'json' || strlen($request->getContent()) > 80) {
+            return $this->error('Ungültiges Thema.', 400);
+        }
+        $input = json_decode($request->getContent(), true);
+        $topic = $input['topic'] ?? null;
+        if (!is_array($input) || array_keys($input) !== ['topic'] || !in_array($topic, [
+            'akku', 'werkstatt', 'versand', 'display', 'controller', 'fehlercode', 'ladegerät',
+            'bremsbeläge', 'insolvenz', 'handbuch', 'sonstiges',
+        ], true)) {
+            return $this->error('Ungültiges Thema.', 400);
+        }
+        if ($response = $this->rateLimited($request, 'search-gap', 8, 3600)) return $response;
+        $this->storage->update(static function (array &$data) use ($topic): void {
+            $data['searchGaps'][$topic] = ($data['searchGaps'][$topic] ?? 0) + 1;
+        });
+        return new JsonResponse(['ok' => true]);
+    }
+
+    private const POST_TOPICS = ['suche', 'biete', 'region'];
+
     #[Route('/api/community/activity', name: 'api_community_activity', methods: ['GET'])]
     public function communityActivity(Request $request): JsonResponse
     {
@@ -492,6 +515,10 @@ final class CommunityController
             if (($user['status'] ?? null) === 'active' && is_string($user['id'] ?? null) && !$this->isDemoUser($user)) {
                 $activeUsers[$user['id']] = $user;
             }
+        }
+        $topicFilter = $request->query->get('thema', '');
+        if (!in_array($topicFilter, [...self::POST_TOPICS, 'geloest', ''], true)) {
+            return $this->error('Unbekannter Filter.', 400);
         }
         $modelFilter = $request->query->get('model');
         $countryFilter = $request->query->get('country');
@@ -530,6 +557,9 @@ final class CommunityController
             }
             $parent = $byId[$comment['parentId'] ?? ''] ?? [];
             $isSolution = ($comment['kind'] ?? null) === 'repair_answer' && ($parent['solutionAnswerId'] ?? null) === ($comment['id'] ?? null);
+            if ($topicFilter === 'geloest' && !$isSolution) continue;
+            if (in_array($topicFilter, self::POST_TOPICS, true)
+                && (($comment['guide'] ?? null) !== self::COMMUNITY_EXPERIENCE_GUIDE || ($comment['section'] ?? '') !== $topicFilter)) continue;
             $date = $isSolution ? ($parent['solutionSelectedAt'] ?? $comment['createdAt']) : $comment['createdAt'];
             $time = strtotime($date) ?: 0;
             $likeCount = count($comment['communityLikes'] ?? []);
@@ -583,6 +613,7 @@ final class CommunityController
             $activity = [
                 'id' => (string) ($comment['id'] ?? ''),
                 'type' => $type,
+                'postTopic' => ($comment['guide'] ?? null) === self::COMMUNITY_EXPERIENCE_GUIDE && in_array($comment['section'] ?? null, self::POST_TOPICS, true) ? $comment['section'] : null,
                 'title' => $isSolution ? 'Beste Lösung für „' . (string) ($parent['topic'] ?? 'Reparaturanfrage') . '“' : $this->publicContribution($comment, $allComments)['title'],
                 'body' => (string) ($comment['body'] ?? ''),
                 'editAttribution' => $this->publicEditAttribution($comment),
@@ -917,6 +948,9 @@ final class CommunityController
             return $this->error('Ungültiger Beitrag.', Response::HTTP_BAD_REQUEST);
         }
         $directCommunityPost = $guide === self::COMMUNITY_EXPERIENCE_GUIDE;
+        if ($directCommunityPost && !in_array($section, [...self::POST_TOPICS, 'Bonfire', 'Bonfire S', 'Bonfire E', 'Bonfire X', 'Wildfire', null, ''], true)) {
+            return $this->error('Unbekannte Beitragsart.', 400);
+        }
         if (($directCommunityPost || in_array($kind, ['repair_request', 'repair_answer'], true)) && ($response = $this->communityWriteGuard($request))) {
             return $response;
         }
@@ -1426,13 +1460,14 @@ final class CommunityController
         }
         $adminAuthenticated = $reviewer['role'] === 'admin';
 
+        $data = $this->storage->read();
         $comments = array_values(array_filter(
-            $this->storage->read()['comments'],
+            $data['comments'],
             static fn (array $comment) => ($comment['status'] ?? null) === 'pending'
                 || ($adminAuthenticated && ($comment['status'] ?? null) === 'approved'),
         ));
         usort($comments, static fn (array $a, array $b): int => strcmp((string) ($b['createdAt'] ?? ''), (string) ($a['createdAt'] ?? '')));
-        $response = new JsonResponse(['comments' => array_map(fn (array $comment): array => $this->adminComment($comment) + ['canModerate' => !$this->isOwnModeratorContent($comment, $reviewer)], $comments)]);
+        $response = new JsonResponse(['searchGaps' => $adminAuthenticated ? ($data['searchGaps'] ?? []) : [], 'comments' => array_map(fn (array $comment): array => $this->adminComment($comment) + ['canModerate' => !$this->isOwnModeratorContent($comment, $reviewer)], $comments)]);
         $response->headers->set('Cache-Control', 'no-store');
         return $response;
     }
