@@ -304,7 +304,17 @@ Nur falls ein abweichender Server tatsächlich PHP-FPM verwendet: das zum Zweig 
 
 Der Site-Block aus [deploy/Caddyfile.btm.example](deploy/Caddyfile.btm.example) wird in die bestehende TLS-Caddy-Konfiguration übernommen. Der `/api/*`-Pfad wird im bereitgestellten öffentlichen Caddy an `btm-backend-1:8000` geleitet; die übrigen Anfragen gehen an `btm-frontend-1:5173`. So kann kein älterer API-Upstream neue Auth-, Community- oder Bugreport-Routen verdecken. Unbekannte Pfade fallen nicht auf `index.html` zurück, sondern erhalten HTTP 404. `/pdfs/` wird auf den kanonischen PDF-Index `/pdfs/index.html` weitergeleitet.
 
-Für den Domainumzug müssen DNS für `btm-community.de`, die Website-Konfiguration und der öffentliche Caddy gemeinsam umgestellt werden. Den bestehenden Block für `btm.shortaktien.de` durch den Redirect-Block ersetzen, nicht zusätzlich einen zweiten Block für denselben Host anlegen. Caddy benötigt für beide Domains gültiges HTTPS; der 308-Redirect erhält Pfad und Query. DNS-Einträge für Mailjet und den E-Mail-Empfang bleiben bestehen. Eine optionale `www`-Adresse benötigt zusätzlich eigene DNS- und Caddy-Konfiguration. Konfiguration vor dem Reload mit `caddy validate` prüfen und erst nach Freigabe ausrollen.
+Für den Domainumzug müssen DNS für `btm-community.de`, die Website-Konfiguration und der öffentliche Caddy gemeinsam umgestellt werden. Den bestehenden Block für `btm.shortaktien.de` durch den Redirect-Block ersetzen, nicht zusätzlich einen zweiten Block für denselben Host anlegen. Caddy benötigt für beide Domains gültiges HTTPS; der 308-Redirect erhält Pfad und Query. DNS-Einträge für Mailjet und den E-Mail-Empfang bleiben bestehen.
+
+**Weiterleitung für www**
+
+Der BTM-Workflow aktualisiert den öffentlichen Caddy nicht. Der letzte Block aus [deploy/Caddyfile.btm.example](deploy/Caddyfile.btm.example) leitet HTTP und HTTPS für `www.btm-community.de` direkt per 308 auf `https://btm-community.de` weiter. Caddy verwaltet das Zertifikat für den zusätzlichen Host automatisch.
+
+1. Prüfen, dass A und AAAA von `www` zum öffentlichen Caddy zeigen und noch kein Block für diesen Host existiert.
+2. Erst nach separater Produktionsfreigabe die aktuelle `/opt/edge/Caddyfile` sichern und ausschließlich den neuen Block anhängen. Die Datei ist einzeln eingebunden. Beim Schreiben den Inode erhalten.
+3. Im Container mit `docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile` prüfen. Nur bei Erfolg mit `docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile` laden.
+4. Über HTTP und HTTPS jeweils `www.btm-community.de/` und `www.btm-community.de/hilfe/werkstatt-vorbereiten?src=the%20pack&ref=1&ref=2` ohne Abschalten der Zertifikatsprüfung testen. Jeweils einen 308 auf die HTTPS-Hauptdomain mit identischem Pfad und Query und dort HTTP 200 erwarten.
+5. Bei Fehlern die Sicherung in dieselbe Datei zurückschreiben, erneut validieren und bei bereits erfolgtem Reload die vorherige Konfiguration neu laden.
 
 Die Sitemap wird bei jedem Build aus den tatsächlich vorhandenen Reparatur-, Wiki-, Ersatzteil- und PDF-Dateien erzeugt. `lastmod` bleibt standardmäßig weg, weil ein Build allein keine Inhaltsänderung beweist. Für bewusst dokumentierte Änderungen können `SEO_LASTMOD_MAP` (JSON mit URL-Pfaden und ISO-Daten) oder – nur bei einer echten Gesamtänderung – `SEO_LASTMOD` gesetzt werden.
 
