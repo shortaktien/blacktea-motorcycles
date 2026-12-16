@@ -21,3 +21,7 @@ btm-community.de {
 btm.shortaktien.de {
     redir https://btm-community.de{uri} 308
 }
+
+http://www.btm-community.de, https://www.btm-community.de {
+    redir https://btm-community.de{uri} 308
+}
